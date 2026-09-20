@@ -1,4 +1,6 @@
-This page summarizes the protocol subset implemented by iDotMatrix WLED Usermod 0.9.0. It documents confirmed behavior and WLED integration decisions; it is not intended to claim that every command of every original device is known.
+This page summarizes the protocol subset implemented by iDotMatrix WLED Usermod **0.9.1**. It distinguishes captured protocol facts from WLED integration choices; it does not claim that every command of every original device is known.
+
+For field-level implementation details, `PROTOCOL.md` in the source package is the canonical release reference.
 
 ## Device information
 
@@ -14,13 +16,7 @@ Request:
 09 00 01 80 RELEASE_MAJOR RELEASE_MINOR 01 SCREEN_TYPE 00
 ```
 
-`SCREEN_TYPE`:
-
-- `01` = 16x16
-- `03` = 32x32
-- `04` = 64x64
-
-The internal development build identifier is not encoded in Device Info.
+`SCREEN_TYPE`: `01` = 16x16, `03` = 32x32, `04` = 64x64. The internal build identifier is not encoded in Device Info.
 
 ## Time synchronization
 
@@ -28,66 +24,43 @@ The internal development build identifier is not encoded in Device Info.
 0B 00 01 80 YEAR MONTH DAY DOW HOUR MINUTE SECOND
 ```
 
-ACK:
+ACK: `05 00 01 80 01`.
 
-```text
-05 00 01 80 01
-```
+WLED local time/NTP remains the fallback when valid; the last valid app time synchronization is retained for compatibility/offline use.
 
-WLED local time remains authoritative when valid. The most recent app synchronization is retained as an offline fallback.
+## Power and brightness
 
-## Power
+Power:
 
 ```text
 05 00 07 01 STATE
 ```
 
-- `00` = off
-- non-zero = on
-
-ACK:
-
-```text
-05 00 07 01 01
-```
-
-## Brightness
+Brightness:
 
 ```text
 05 00 04 80 PERCENT
 ```
 
-`PERCENT` is clamped to `0..100` and mapped to WLED master brightness.
+Both use standard command ACK status `01`; brightness is clamped to `0..100` and mapped to WLED master brightness.
 
-ACK:
+## Full-screen RGB and standalone effects
 
-```text
-05 00 04 80 01
-```
-
-## Full-screen RGB
+Full RGB:
 
 ```text
 07 00 02 02 RED GREEN BLUE
 ```
 
-ACK:
-
-```text
-05 00 02 02 01
-```
-
-The Usermod fills its logical RGB canvas and selects the `iDotMatrix` WLED effect.
-
-## Standalone light effects
+Standalone light effects:
 
 ```text
 LENlo LENhi 03 02 EFFECT SPEED COUNT [R G B]...
 ```
 
-Seven app-visible effect IDs (`0..6`) are rendered locally. App palette channels are expanded from the observed `0..127` scale to `0..255`.
+Seven app-visible effects are rendered locally into the logical canvas and published through the single `iDotMatrix` WLED effect.
 
-## Graffiti / DIY
+## Graffiti / DIY session and pixels
 
 Session:
 
@@ -101,7 +74,54 @@ Pixel update:
 LENlo LENhi 05 01 UNKNOWN R G B X0 Y0 X1 Y1 ...
 ```
 
-Coordinates are logical-profile coordinates.
+Coordinates are logical-profile coordinates. Pixel packets do not use the full-raster ACK flow below.
+
+## Graffiti full-raster multipart — 0.9.1
+
+The official app has a dedicated type-0 RAW RGB path for publishing a full Graffiti canvas. It is **not** compact PNG and **not** generic Bulk RAW.
+
+Each complete FA02 packet has a 9-byte header:
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 2 | logical FA02 packet length, little-endian |
+| 2 | 1 | type `0x00` |
+| 3 | 1 | fixed `0x00` in confirmed capture |
+| 4 | 1 | marker: `0x00` first, `0x02` continuation |
+| 5 | 4 | complete raster size, little-endian |
+| 9 | remaining | current RAW RGB chunk |
+
+Expected complete RGB sizes:
+
+| Screen type | Resolution | Bytes |
+|---:|---:|---:|
+| `0x01` | 16x16 | 768 |
+| `0x03` | 32x32 | 3072 |
+| `0x04` | 64x64 | 12288 |
+
+Captured and hardware-validated 64x64 flow:
+
+```text
+packet 1: marker 0x00 + 4096 RGB bytes -> 05 00 00 00 02
+packet 2: marker 0x02 + 4096 RGB bytes -> 05 00 00 00 02
+packet 3: marker 0x02 + 4096 RGB bytes -> 05 00 00 00 01
+
+4096 + 4096 + 4096 = 12288 = 64 * 64 * 3
+```
+
+For this command family `0x02` means accepted/incomplete and `0x01` means complete. There is no CRC field in the confirmed envelope; completion is exact accumulated byte count. The transfer is cancelled on timeout/disconnect/reset or incompatible replacement. The WLED implementation streams chunks into raw-image staging rather than allocating a second full-raster protocol buffer.
+
+## Compact inline PNG
+
+A separate type-0 envelope carries a **complete PNG** in one FA02 logical packet:
+
+```text
+LENlo LENhi 00 00 ... PNG_SIZE_LE32 PNG_BYTES...
+```
+
+The payload must begin with the PNG signature and the declared PNG size must equal the bytes present in that logical packet. Successful ACK is `05 00 00 00 03`.
+
+This path remains distinct from Graffiti full-raster multipart.
 
 ## Clock
 
@@ -109,38 +129,19 @@ Coordinates are logical-profile coordinates.
 08 00 06 01 FLAGS RED GREEN BLUE
 ```
 
-- `FLAGS & 0x3F` = clock style
-- `FLAGS & 0x40` = 24-hour mode
-- `FLAGS & 0x80` = date enabled
+- `FLAGS & 0x3F` = style;
+- `FLAGS & 0x40` = 24-hour mode;
+- `FLAGS & 0x80` = date enabled.
 
-ACK:
+ACK: `05 00 06 01 01`.
 
-```text
-05 00 06 01 01
-```
+On native logical/physical 64x64, styles **0** and **3** keep `HH:MM` on the upper row and `DD/MM` on the lower row simultaneously when date is enabled. Style 0 keeps the rainbow border; style 3 uses the selected solid background with black foreground. A 1-second grace window protects the date preference against transient app packets that clear `showDate` during entry/style changes.
 
-### 64x64 date layouts
+Final 0.9.1 64x64 style 0/3 spacing: **HH:MM is unchanged; the day is unchanged; only the date `/` separator and both month digits are moved two physical LEDs right.**
 
-On logical 64x64, styles **0** and **3** use native two-line composition when date display is enabled:
+Style 2 time-separator optical correction: 16x16 unchanged, 32x32 one LED left, 64x64 two LEDs left.
 
-- `HH:MM` remains visible on the upper row;
-- `DD/MM` remains visible on the lower row;
-- the two rows are independently centered;
-- style 0 retains its animated rainbow frame;
-- style 3 retains its solid selected-color background with black digits;
-- the clock colon blinks at 1 Hz (500 ms on / 500 ms off).
-
-Smaller logical profiles retain the original time/date alternation behavior.
-
-The official app can emit a short burst of Clock packets with `showDate=0` while entering the page or paging between styles. For 64x64 styles 0 and 3, the adapter preserves the last valid date preference across a 1-second entry/style-change grace window. A later stable `showDate=0` command is treated as an intentional request to disable the date.
-
-### Style 2 separator alignment
-
-For style 2, the time separator is shifted left to sit optically between the hour and minute groups:
-
-- 32x32: 1 native LED left;
-- 64x64: 2 native LEDs left;
-- 16x16: unchanged.
+Smaller profiles retain the reconstructed 30 s time / 5 s date alternation when date display is enabled.
 
 ## Countdown
 
@@ -148,95 +149,51 @@ For style 2, the time separator is shifted left to sit optically between the hou
 07 00 08 80 MODE MINUTES SECONDS
 ```
 
-Modes:
+Modes: 0 reset/stop, 1 start/restart, 2 pause, 3 resume. Completion notification: `05 00 08 80 03`.
 
-- `0` reset/stop
-- `1` start/restart
-- `2` pause
-- `3` resume
-
-Completion notification:
-
-```text
-05 00 08 80 03
-```
-
-The 0.9 artwork uses a ten-frame animated hourglass. Minutes are white; seconds are orange and turn red during the final ten seconds. At `00:00` the last hourglass frame remains visible. The separator blinks at 1 Hz.
-
-Separator alignment on larger canvases:
-
-- 32x32: 1 native LED right;
-- 64x64: 2 native LEDs right;
-- 16x16: unchanged.
+Minutes are white; seconds are orange and red in the final ten seconds. The hourglass has ten frames and freezes at `00:00`. Separator blink is 1 Hz; larger-canvas separator alignment is +1 native LED on 32x32 and +2 on 64x64.
 
 ## Stopwatch
 
-The stopwatch uses the captured `09 80` family and preserves start/pause/resume state independently of WLED display ownership. The 0.9 artwork uses a white dial, gray/lilac case, orange top button, red hand, white minutes and orange seconds. The hand has eight positions derived from elapsed time, so pause naturally freezes the artwork.
-
-The separator blinks at 1 Hz and uses the same larger-canvas alignment as Countdown: +1 native LED on 32x32 and +2 on 64x64.
+Command family `09 80`, with start/reset/pause/resume behavior. White dial, gray/lilac shadow, orange top button, red hand, white minutes and orange seconds. The separator uses the same +1/+2 larger-canvas alignment as Countdown.
 
 ## Scoreboard
 
-The scoreboard is rendered locally as two three-digit rows with leading zeroes (`000..999`):
+Two three-digit rows with leading zeroes (`000..999`): A top in `#7858F8`, B bottom in `#F82078`.
 
-- player A: top row, `#7858F8`;
-- player B: bottom row, `#F82078`;
-- two empty scanlines separate the rows on the 16x16 reference canvas before normal scaling.
+## Normal Bulk media
 
-## Bulk media
+The normal Bulk header is 16 bytes. Major types:
 
-The normal Bulk header is 16 bytes and carries media type, total size, CRC32 and optional feature metadata. Major types include:
+- `0x01` GIF/image;
+- `0x02` RAW RGB;
+- `0x03` TEXT.
 
-- `0x01` GIF/image media
-- `0x02` RAW RGB image
-- `0x03` TEXT
-
-TEXT may reach **16654 bytes**, enough for 64 complete 32x64 glyph records. Large TEXT uses temporary dynamic memory and prefers PSRAM on ESP32-S3.
-
-See [[Text and Fonts]].
-
-## Audio / Rhythm
-
-Audio/Rhythm frames select LEVEL or FFT visualization modes. The wire protocol remains the same whether renderer data comes from the phone/BLE stream or from WLED AudioReactive. See [[Audio Reactive]].
+Generic Bulk status is `0x01` while incomplete and `0x03` at terminal completion. TEXT can reach **16654 bytes**, sufficient for 64 complete 32x64 glyph records.
 
 ## Alarm multipart media
 
-Alarm media uses a 24-byte feature header. `mediaSize` and `mediaCRC` describe the **complete media object**, not the current chunk.
-
-Observed markers:
-
-- `0x00` first chunk
-- `0x02` continuation
-
-Completion requires:
-
-```text
-received == mediaSize
-AND
-CRC32(full media) == mediaCRC
-```
-
-The marker alone never means “final chunk”.
+Alarm uses a 24-byte feature header. `mediaSize` and `mediaCRC` describe the **complete media object**, not the current chunk. Observed marker: `0x00` first, `0x02` continuation. Completion requires exact total size plus full-object CRC32.
 
 ## Program / Schedule multipart media
 
 Schedule activity header: 23 bytes.
 
-Important fields:
+- byte 10 = one-byte `contentType`;
+- byte 11 = chunk marker;
+- bytes 12..15 = complete media size;
+- bytes 16..19 = CRC32;
+- byte 22 = media ID.
 
-- byte 10 = `uint8 contentType`
-- byte 11 = chunk marker
-- bytes 12..15 = total media size
-- bytes 16..19 = CRC32
-- byte 22 = media ID
-
-ACK semantics:
+Validated ACK flow:
 
 ```text
-05 80 accepted, incomplete       -> 05 00 05 80 01
-05 80 complete + CRC-valid       -> 05 00 05 80 03
-05 80 rejected / failed          -> 05 00 05 80 02
+accepted, incomplete -> 05 00 05 80 01
+complete + CRC-valid -> 05 00 05 80 03
+rejected / failed    -> 05 00 05 80 02
 ```
+
+The marker is transport framing and is not part of the media content type or identity.
 
 ## Device reset
 
@@ -244,57 +201,24 @@ ACK semantics:
 04 00 03 80
 ```
 
-This is an iDotMatrix logical reset, **not** an ESP32/WLED reboot. It clears Usermod-owned Carousel, alarms, programs and transient state while preserving WLED configuration, Wi-Fi/BLE operation and unrelated LittleFS content.
+This is an iDotMatrix logical reset, **not** an ESP32/WLED reboot. It clears Usermod-owned Carousel / Device Assets, Preset / Default active and pending content, alarms, programs/schedules and transient iDotMatrix state while preserving WLED configuration, connectivity, time and unrelated LittleFS/PixelForge files.
 
-ACK:
-
-```text
-05 00 03 80 01
-```
+ACK: `05 00 03 80 01`.
 
 ## Carousel / Device Assets
 
-The persistent bank contains 12 playable slots (`0..11`).
-
-Setup example:
-
-```text
-11 00 02 01 0C 00 01 02 03 04 05 06 07 08 09 0A 0B
-```
-
-Bulk metadata includes:
-
-- `timeSign` in bytes 13..14
-- `imageIndex` in byte 15
-
-`imageIndex` meanings:
-
-- `0..11` persistent Carousel slots
-- `12` transient/show-now
-- `13` transient preview
-
-Persistent GIF and TEXT slots are supported.
+Persistent bank: 12 playable slots (`0..11`). GIF and TEXT can be mixed. Bulk metadata uses `timeSign` in bytes 13..14 and `imageIndex` in byte 15; indices 12/13 are transient paths rather than extra persistent Carousel slots.
 
 ## Preset / Default
 
-Preset is a **volatile temporary playlist**, independent from Carousel.
-
-Protocol slots:
-
-```text
-14..19
-```
-
-Activation:
+Preset is a **volatile** temporary playlist using protocol slots `14..19`, maximum six entries. Uploads are staged without replacing the active display; activation is:
 
 ```text
 [lengthLE16] 06 02 <count> <slot1> ... <slotN>
 ```
 
-- `count` = `1..6`
-- uploads are staged without replacing the active display;
-- `06/02` atomically activates the selected pending bank;
-- playlist loops cyclically;
-- Preset files are cleared at boot/reset and are not restored after reboot.
+Activation is transactional within the current session. Preset files are cleared at boot/reset and are not restored after reboot.
 
-Large Preset objects use repeated-header Bulk continuation. `0x01` means accepted/incomplete; `0x03` means the complete CRC-valid transport object has reached its terminal stage.
+## Audio / Rhythm
+
+LEVEL and FFT packet formats are unchanged whether renderer values come from phone/BLE or the optional WLED AudioReactive bridge. AudioReactive exports 16 GEQ bands; adjacent pairs are averaged to the eight legacy iDotMatrix bands.

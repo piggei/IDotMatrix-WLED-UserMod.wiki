@@ -1,4 +1,4 @@
-The 0.9 renderer separates the **logical iDotMatrix screen profile** from the **physical WLED matrix**.
+The 0.9.1 renderer separates the **logical iDotMatrix screen profile** from the **physical WLED matrix**.
 
 ## Logical profiles
 
@@ -31,7 +31,7 @@ The physical 32x32 path is not yet a release qualification blocker; logical 32x3
 
 ## Renderer-specific layouts
 
-Some 0.9 content uses native higher-resolution composition instead of merely scaling 16x16 artwork. Examples include:
+Some 0.9.1 content uses native higher-resolution composition instead of merely scaling 16x16 artwork. Examples include:
 
 - combined time/date Clock layouts on 64x64;
 - TEXT 16/32/64 rendering;

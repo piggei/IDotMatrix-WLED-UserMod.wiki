@@ -1,4 +1,4 @@
-This page describes the primary **0.9.0 MatrixPortal S3 / HUB75 64x64** installation path. Use the released 0.9.0 source package or `v0.9.0` tag and avoid mixing it with older development overrides.
+This page describes the primary **0.9.1 MatrixPortal S3 / HUB75 64x64** installation path. Use the released 0.9.1 source package or `v0.9.1` tag and avoid mixing it with old development overrides.
 
 ## Reference hardware
 
@@ -9,15 +9,13 @@ This page describes the primary **0.9.0 MatrixPortal S3 / HUB75 64x64** installa
 
 ## Qualified WLED baseline
 
-The 0.9 qualification baseline is:
-
 ```text
-WLED version: 0.17.0-devV5
+WLED version: 17.0.0-devV5
 Commit: 06ae26db67107cb3f6a3d107a92340035991a063
 Environment: adafruit_matrixportal_esp32s3_idotmatrix_64x64
 ```
 
-Later WLED revisions may work, but the project qualification applies to the exact commit above unless a newer baseline is explicitly documented.
+Later WLED revisions may work, but project qualification applies to the exact commit above unless a newer baseline is explicitly documented.
 
 ## Repository layout
 
@@ -29,19 +27,14 @@ Place the repositories next to each other:
 └── wled-usermod-idotmatrix/
 ```
 
-The relative layout matters because the supplied PlatformIO profile references the Usermod repository.
+The relative layout matters because the supplied PlatformIO profiles reference the Usermod repository and partition CSV files by relative path.
 
-## Install the MatrixPortal override
+## Build MatrixPortal S3 / HUB75 64x64
 
 From the WLED repository:
 
 ```bash
-cp ../wled-usermod-idotmatrix/platformio_override.ini.matrixportal-s3-hub75 platformio_override.ini
-```
-
-Then clean and build:
-
-```bash
+cp ../wled-usermod-idotmatrix/overrides/matrixportal-s3-hub75.ini platformio_override.ini
 pio run -e adafruit_matrixportal_esp32s3_idotmatrix_64x64 -t clean
 pio run -e adafruit_matrixportal_esp32s3_idotmatrix_64x64
 ```
@@ -50,56 +43,62 @@ The MatrixPortal profile intentionally retains the upstream WLED partition and O
 
 ## First WLED configuration
 
-Configure the HUB75 matrix through WLED using the normal WLED settings for the MatrixPortal/native HUB75 target. WLED owns:
-
-- physical panel dimensions;
-- physical output backend;
-- panel pinout;
-- 2D mapping;
-- rotation/panel policy where supported by WLED;
-- Wi-Fi, NTP, timezone and API integrations.
-
-The Usermod owns only the iDotMatrix compatibility layer and its logical content.
+Configure the HUB75 matrix through normal WLED settings. WLED owns physical panel dimensions, output backend, pinout, 2D mapping, rotation/mirroring policy, Wi-Fi, NTP, timezone and network/API integrations. The Usermod owns only the iDotMatrix compatibility layer and logical content.
 
 ## Verify the Usermod
 
-After boot, verify that the runtime reports `release=0.9.0` and `build=0.9.0`, then verify:
+After boot, `/json/info` should report:
 
-1. the board advertises the expected iDotMatrix BLE name;
-2. the official application connects;
-3. Device Info reports the configured logical screen type;
-4. WLED exposes the `iDotMatrix` effect;
-5. power and brightness commands affect WLED correctly;
-6. at least one image/GIF and one TEXT object can be displayed.
+```text
+release=0.9.1
+build=0.9.1
+```
 
-## Building the qualified ESP32-C3 16x16 target
+Then verify BLE advertising, app connection, Device Info screen type, the `iDotMatrix` WLED effect, brightness/power, and at least one image/GIF and TEXT object.
 
-The qualified legacy C3 path uses the **ESP32-C3 SuperMini 4 MB** with the native **WS2812B ECO 16x16** matrix. It is built from the supplied `platformio_override.ini.c3` file.
+## ESP32-C3 SuperMini / WS2812B 16x16
 
-Check out the qualified WLED C3 baseline first:
+Qualified WLED C3 baseline:
 
 ```text
 d55037f7510541eddc390c8f3d01afc5787aa44a
 ```
 
-Then from the WLED repository:
+Conservative no-OTA profile:
 
 ```bash
-cp ../wled-usermod-idotmatrix/platformio_override.ini.c3 platformio_override.ini
+cp ../wled-usermod-idotmatrix/overrides/esp32c3-16x16.ini platformio_override.ini
 pio run -e esp32c3dev_idotmatrix_16x16 -t clean
 pio run -e esp32c3dev_idotmatrix_16x16
 ```
 
-The release environment deliberately inherits `env:esp32c3dev`. A hand-written environment that contains only `board = esp32-c3-devkitm-1` is incomplete unless it also supplies a `platform` or inherits a WLED environment.
+AudioReactive no-OTA profile:
 
-If PlatformIO reports:
-
-```text
-UndefinedEnvPlatformError: Please specify platform for '<environment>' environment
+```bash
+cp ../wled-usermod-idotmatrix/overrides/esp32c3-16x16-audio.ini platformio_override.ini
+pio run -e esp32c3dev_idotmatrix_audio_16x16 -t clean
+pio run -e esp32c3dev_idotmatrix_audio_16x16
 ```
 
-check the local `platformio_override.ini` first. Old development overrides should be replaced with the supplied 0.9.0 release override.
+Hardware-validated AudioReactive + OTA profile:
 
-## Legacy targets
+```bash
+cp ../wled-usermod-idotmatrix/overrides/esp32c3-16x16-audio-ota.ini platformio_override.ini
+pio run -e esp32c3dev_idotmatrix_audio_16x16_ota -t clean
+pio run -e esp32c3dev_idotmatrix_audio_16x16_ota
+```
 
-Classic ESP32 and ESP32-C3 16x16 configurations are retained as legacy qualified paths. Their build profiles and different OTA/partition policies are documented in [[Build Profiles]].
+The first installation of the dual-slot OTA partition table must be done over USB/serial. Subsequent updates can use WLED OTA with `firmware.bin` from the same profile.
+
+The C3 environments deliberately inherit `env:esp32c3dev`. A hand-written environment containing only `board = esp32-c3-devkitm-1` is incomplete unless it also defines a PlatformIO `platform` or extends a valid WLED environment.
+
+## Build-support directories
+
+Release 0.9.1 keeps build-support files out of the repository root:
+
+```text
+overrides/   PlatformIO override templates
+partitions/  custom partition tables
+```
+
+See [[Build Profiles]] for all supplied environments and partition policies.

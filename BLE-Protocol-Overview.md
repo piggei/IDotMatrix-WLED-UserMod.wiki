@@ -25,40 +25,52 @@ Normal commands start with a 16-bit little-endian total length:
 LENlo LENhi COMMAND SUBCOMMAND ...
 ```
 
-The BLE callback does not perform heavy parsing. ATT writes are queued and processed in the normal WLED loop. Logical packets may span multiple ATT writes, and one ATT write may end one packet and begin another.
+The BLE callback queues ATT writes and parsing happens in the normal WLED loop. One FA02 logical packet may span multiple ATT writes; one ATT write can also finish one packet and begin the next.
 
-The normal logical-packet limit is 8192 bytes. Larger media objects use the Bulk/multipart mechanisms described in [[Protocol Reference]].
+The logical FA02 packet maximum is **8192 bytes**.
 
-## Standard ACK form
+## Multipart is a second layer
 
-Many commands reply on FA03 with:
+Some complete media objects are larger than one FA02 logical packet. In those cases there are two independent layers:
+
+```text
+BLE ATT fragments
+      ↓
+FA02 logical-packet assembler
+      ↓
+complete FA02 packet
+      ↓
+feature-specific multipart transaction
+      ↓
+complete media object
+```
+
+Confirmed examples include Alarm, Program/Schedule and 0.9.1 Graffiti full-raster uploads. Increasing the 8192-byte FA02 maximum is not required for the captured 64x64 Graffiti transfer because each complete logical packet is only 4105 bytes.
+
+## Graffiti full-raster example
+
+The original 64x64 app sends three complete type-0 FA02 packets:
+
+```text
+4096 RGB bytes, marker 0x00 -> ACK 05 00 00 00 02
+4096 RGB bytes, marker 0x02 -> ACK 05 00 00 00 02
+4096 RGB bytes, marker 0x02 -> ACK 05 00 00 00 01
+```
+
+This transport is distinct from compact inline PNG and generic CRC Bulk RAW. See [[Protocol Reference]].
+
+## ACK semantics
+
+Many normal commands use:
 
 ```text
 05 00 COMMAND SUBCOMMAND STATUS
 ```
 
-Do not assume that the meaning of a status byte is universal. Program/Schedule and Bulk-style transfers have command-specific flow-control semantics.
+Status meanings are **command-specific**. Generic Bulk uses `0x01` while incomplete and `0x03` at successful completion; Graffiti full-raster uses `0x02` while incomplete and `0x01` at completion; Schedule has its own validated `0x01`/`0x03` flow.
 
-## CRC32
+## CRC32 and security
 
-Media objects use CRC32 for integrity checking. CRC32 validates transport/storage integrity only; it does not authenticate the peer.
+CRC32 validates media integrity where the protocol carries a CRC field. The Graffiti full-raster type-0 envelope has no CRC field and completes by exact byte count. CRC is not authentication.
 
-## Layering
-
-There are multiple independent layers:
-
-```text
-BLE ATT writes
-      ↓
-FA02 logical-packet reassembly
-      ↓
-command parser
-      ↓
-optional media transaction / multipart assembly
-      ↓
-renderer / filesystem / automation
-      ↓
-WLED pixel model
-```
-
-For Alarm and Program/Schedule, one media asset may span multiple **complete FA02 logical packets**, each repeating its feature-specific header. That second-level assembly is distinct from BLE fragmentation.
+The compatibility GATT profile intentionally follows the observed unauthenticated original-device behavior.

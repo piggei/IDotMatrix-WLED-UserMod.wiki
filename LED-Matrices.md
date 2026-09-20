@@ -8,7 +8,7 @@ For complete hardware combinations actually exercised, see [[Tested Combinations
 
 ![64x64 HUB75 SMD2121 panel, front and rear](images/hub75-64x64-smd2121.jpg)
 
-> **Project status:** Qualified display / primary 0.9.0 matrix
+> **Project status:** Qualified display / primary 0.9.x matrix
 
 This is the physical HUB75 panel used for the main 0.9 development and qualification work.
 

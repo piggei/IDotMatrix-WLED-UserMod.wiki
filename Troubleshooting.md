@@ -1,60 +1,70 @@
 ## The official app connects but content does not appear
 
-Check that:
-
-- WLED exposes the `iDotMatrix` effect;
-- the configured logical ScreenType matches the intended app profile;
-- the physical WLED matrix is configured correctly;
-- another autonomous player is not reclaiming ownership unexpectedly;
-- the firmware and source build identifiers match the intended package.
+Check that WLED exposes the `iDotMatrix` effect, logical ScreenType matches the intended profile, the physical WLED matrix is configured correctly, no autonomous player is reclaiming ownership, and `/json/info` reports the expected release/build.
 
 ## A live TEXT screen is replaced after a few seconds
 
-The 0.9.0 release suspends active Preset/Carousel playback when live TEXT arrives. If this still happens, verify that the firmware reports `release=0.9.0` and `build=0.9.0` and collect `/json/info` plus serial logs.
+0.9.1 suspends active Preset/Carousel playback when live TEXT arrives. Verify:
+
+```text
+release=0.9.1
+build=0.9.1
+```
+
+If the problem persists, collect `/json/info` and serial logs.
 
 ## Font 64 is selectable but large text fails
 
-The 0.9 path supports a complete 16654-byte TEXT object. Older builds with a 4096-byte TEXT transport limit can fail when a 64-pixel message reaches roughly 16 glyphs. Upgrade to the 0.9.0 release.
+0.9.1 supports the complete **16654-byte** 64-glyph / 32x64 TEXT object. Older builds with a 4096-byte transport limit can fail on long font-64 content.
+
+## Large Graffiti images fail while small ones work
+
+0.9.1 implements the original full-raster multipart path. A 64x64 raster is normally three complete FA02 packets carrying 4096 RGB bytes each. Verify that the device is actually running 0.9.1 and that the client is receiving intermediate `05 00 00 00 02` ACKs followed by final `05 00 00 00 01`.
+
+Compact inline PNG is a separate single-logical-packet format and should not be confused with full-raster Graffiti.
 
 ## PlatformIO says `UndefinedEnvPlatformError` for the C3
 
-An environment name can exist in `platformio_override.ini` and still be incomplete. A custom C3 environment that defines only the board but neither `platform = ...` nor `extends = ...` has no PlatformIO platform to inherit.
+A custom environment that defines only the board but neither `platform = ...` nor `extends = ...` is incomplete. Use a supplied C3 override, all of which inherit `env:esp32c3dev`.
 
-For the qualified 0.9.0 C3 path, use the supplied release override and environment:
+Example:
 
 ```text
-platformio_override.ini.c3
-esp32c3dev_idotmatrix_16x16
+overrides/esp32c3-16x16.ini
+env:esp32c3dev_idotmatrix_16x16
 ```
 
-The release profile inherits `env:esp32c3dev`, which provides the WLED ESP32-C3 platform/framework configuration and common flags. Replace stale development override files rather than patching old `dev`/`diag` profiles in place.
+## C3 OTA profile
 
-## PlatformIO installs new packages/tools
+Use:
 
-PlatformIO may update/install framework tools or dependencies when the WLED checkout or `platformio.ini` changes. This is separate from the iDotMatrix renderer itself.
+```text
+overrides/esp32c3-16x16-audio-ota.ini
+env:esp32c3dev_idotmatrix_audio_16x16_ota
+```
+
+The first installation of the new dual-slot partition table must be done over USB/serial. After that, the validated profile supports normal WLED OTA updates.
+
+## OTA source/firmware version check unexpectedly fails
+
+The update helper should extract the exact `IDOTMATRIX_BUILD` string from source and search for that exact substring in `firmware.bin`. Do not hard-code a regex such as `0.9.0-dev.*`.
+
+With Bash `set -o pipefail`, avoid `strings ... | grep -q ...` because `grep -q` can exit early and cause `strings` to receive SIGPIPE. A safe check is:
+
+```bash
+if strings "$firmware" | grep -F -- "$expected" >/dev/null; then
+  printf '%s\n' "$expected"
+fi
+```
 
 ## Stale Usermod path/link
 
-If WLED was moved to a different directory, remove the stale `.pio/libdeps/<environment>` and `.pio/build/<environment>` directories so PlatformIO recreates the Usermod link with the current path.
+If WLED was moved, remove stale `.pio/libdeps/<environment>` and `.pio/build/<environment>` directories so PlatformIO recreates the Usermod link with the current path.
 
-## OTA source/firmware mismatch
+## GIF allocation problems
 
-The recommended update workflow extracts the `IDOTMATRIX_BUILD` value from the source and verifies that the same exact string exists in `firmware.bin` before OTA upload. The check should not be restricted to `-dev` builds; it should work with development, RC and final build identifiers.
+Check logical dimensions, selected media profile, PSRAM availability, free heap diagnostics and whether the target uses direct decode or LittleFS frame cache.
 
-## BLE instability on classic ESP32
+## Reset removed iDotMatrix content but not PixelForge files
 
-The classic ESP32 profile deliberately avoids incompatible combinations of BLE with certain digital-RMT configurations. Use the supplied qualified profile rather than mixing arbitrary LED backends.
-
-## GIF works poorly or allocation fails
-
-Check:
-
-- logical GIF dimensions;
-- selected media profile;
-- PSRAM availability;
-- free heap/PSRAM diagnostics;
-- whether the target is using direct decode or LittleFS frame cache.
-
-## Reset removed iDotMatrix content but not my PixelForge files
-
-This is expected. iDotMatrix reset deletes only Usermod-owned media and leaves unrelated WLED/PixelForge files intact.
+Expected behavior. iDotMatrix reset deletes only Usermod-owned media and leaves unrelated WLED/PixelForge files intact.

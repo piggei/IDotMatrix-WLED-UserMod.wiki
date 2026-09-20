@@ -50,6 +50,12 @@ iDotMatrix cleanup/reset preserves unrelated WLED files
 
 The official iDotMatrix mobile app does **not** enumerate arbitrary media already stored on the matrix. Its media library is app-side, so WLED/PixelForge files will not automatically appear inside the iDotMatrix app.
 
+## ESP32-C3 OTA filesystem profile
+
+The hardware-validated 4 MB C3 OTA profile uses two `0x1A0000` application slots and a nominal **640 KiB LittleFS** partition. The validated firmware binary is 1,551,008 bytes, leaving about 149 KiB of application-slot headroom.
+
+Three consecutive OTA updates were completed with populated iDotMatrix storage. Persistent Carousel and Schedule content remained available across the OTA cycles. Preset was also exercised during qualification, but it is intentionally cleared by the reboot that follows an OTA update and must be uploaded again for a new session. See [[Build Profiles]] and [[Testing and Qualification]] for the complete evidence.
+
 ## Reset ownership
 
-The iDotMatrix reset command clears only Usermod-owned Carousel, alarm, program/schedule and transient iDotMatrix state. It preserves WLED configuration and unrelated filesystem content.
+The iDotMatrix reset command clears Usermod-owned Carousel / Device Assets, Preset / Default active and pending content, alarms, programs/schedules and transient iDotMatrix state. It preserves WLED configuration, connectivity, time and unrelated filesystem content.

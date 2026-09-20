@@ -85,6 +85,18 @@ These components should be documented with the board/panel they were needed for.
 
 ---
 
+---
+
+## MatrixPortal LIS3DH accelerometer
+
+> **Project status:** Available on the MatrixPortal S3 hardware, intentionally outside the iDotMatrix Usermod
+
+The MatrixPortal S3 includes an LIS3DH accelerometer. Automatic display orientation is a controller/WLED presentation concern rather than an iDotMatrix BLE-protocol function, so it is intentionally not coupled to this Usermod.
+
+If automatic 0°/90°/180°/270° orientation is developed, the project direction is to implement it as a **separate WLED Usermod**. That keeps orientation applicable to native WLED effects and other content as well as iDotMatrix output, avoids adding LIS3DH dependencies to C3/other targets, and leaves room for additional accelerometer backends later.
+
+A future implementation should use stable-orientation timing and hysteresis rather than rotating on individual noisy samples.
+
 ## Adding a peripheral
 
 Please provide:

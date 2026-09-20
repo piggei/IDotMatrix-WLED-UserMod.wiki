@@ -2,28 +2,19 @@
 
 The 0.8 line established the stable BLE compatibility layer on classic ESP32 and ESP32-C3 16x16 targets, including media handling, automation, AudioReactive integration and the persistent Carousel model.
 
-The ESP32-C3 qualification baseline remains useful as a legacy supported target.
+## 0.9.0 — MatrixPortal / native HUB75 release
 
-## 0.9.0 — stable MatrixPortal / native HUB75 release
+0.9.0 moved the primary platform to ESP32-S3/PSRAM and WLED native HUB75 while retaining earlier logical profiles. Major work included logical/physical 16/32/64 abstraction, native 64x64 rendering, 64-pixel TEXT and 16654-byte payloads, multi-row static TEXT, persistent mixed Carousel, volatile transactional Preset/Default, multipart Alarm/Program media, rebuilt Clock/timer/scoreboard artwork, audio-effect refinements, WLED ownership transitions and filesystem hardening.
 
-Release 0.9.0 moves the primary platform to ESP32-S3/PSRAM and WLED native HUB75 while retaining compatibility with the earlier logical profiles.
+## 0.9.1 — Graffiti multipart and C3 OTA maintenance release
 
-Major work includes:
+0.9.1 keeps the 0.9.0 runtime feature baseline and adds:
 
-- logical/physical resolution abstraction for 16/32/64;
-- native 64x64 rendering and scaling;
-- 64-pixel TEXT and large 16654-byte payload support;
-- multi-row static TEXT pages;
-- persistent mixed GIF/TEXT Carousel;
-- volatile Preset/Default playlist with transactional activation;
-- multipart Alarm and Program/Schedule media;
-- original-device-inspired Clock, Countdown, Stopwatch and Scoreboard artwork;
-- LEVEL/FFT audio-effect refinements;
-- WLED ownership transitions;
-- filesystem failure-path hardening;
-- deterministic MatrixPortal qualification against a pinned WLED baseline;
-- preservation of unrelated WLED/PixelForge filesystem assets during iDotMatrix operations/reset.
+- original-app Graffiti full-raster multipart transport reconstructed from Bluetooth capture and emulator B171;
+- physical 64x64 validation with multiple complex photographic Graffiti images;
+- ESP32-C3 4 MB AudioReactive + dual-slot OTA profile, including three consecutive OTA cycles and populated media/automation stress testing;
+- `overrides/` and `partitions/` repository organization;
+- final native 64x64 Clock styles 0/3 date-spacing correction: HH:MM unchanged, day unchanged, `/` + month moved two physical LEDs right;
+- final documentation/protocol/qualification consolidation.
 
-The final 0.9.0 documentation intentionally focuses on current behavior rather than individual development/RC build numbers.
-
-Released as the stable 0.9.0 line after the final hardware and regression qualification cycle.
+The stable release reports `release=0.9.1`, `build=0.9.1`.

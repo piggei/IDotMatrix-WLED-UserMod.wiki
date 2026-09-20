@@ -1,18 +1,19 @@
-Welcome to the documentation for **iDotMatrix WLED Usermod 0.9.0**, the current stable release.
+Welcome to the documentation for **iDotMatrix WLED Usermod 0.9.1**, the current stable release.
 
 ```text
-release=0.9.0
-build=0.9.0
+release=0.9.1
+build=0.9.1
 ```
 
-The project implements an iDotMatrix-compatible BLE layer on top of WLED. The official iDotMatrix mobile application can control supported WLED hardware while WLED remains responsible for the physical LED output, 2D matrix mapping, networking, API integration, presets, playlists and native effects.
+The project implements an iDotMatrix-compatible BLE layer on top of WLED. The official iDotMatrix mobile application can control supported WLED hardware while WLED remains responsible for physical LED output, 2D matrix mapping, networking, API integration, presets, playlists and native effects.
 
-The primary 0.9 hardware target is an **Adafruit MatrixPortal ESP32-S3 driving a 64x64 HUB75 RGB panel** through WLED's native HUB75 backend.
+The primary 0.9 hardware target remains an **Adafruit MatrixPortal ESP32-S3 driving a 64x64 HUB75 RGB panel** through WLED's native HUB75 backend. Release 0.9.1 also adds a hardware-validated ESP32-C3 4 MB AudioReactive + dual-slot OTA profile.
 
 ## Start here
 
-- [[Release 0.9.0]] — final release summary, qualification target and deferred work.
-- [[Getting Started]] — install and build the 0.9.0 release.
+- [[Release 0.9.1]] — current stable release summary and qualification evidence.
+- [[Release 0.9.0]] — previous stable release.
+- [[Getting Started]] — install and build the 0.9.1 release.
 - [[Supported Hardware]] — hardware catalog overview and support-state definitions.
 - [[Controller Boards]] — controller-board specifications and project notes.
 - [[LED Matrices]] — matrix/panel catalog independent of controller choice.
@@ -20,29 +21,29 @@ The primary 0.9 hardware target is an **Adafruit MatrixPortal ESP32-S3 driving a
 - [[Tested Combinations]] — complete board + matrix combinations actually exercised.
 - [[Hardware Compatibility Report]] — tell us what hardware you tested, including failures.
 - [[Display and Resolution Model]] — logical 16/32/64 profiles and physical scaling.
-- [[BLE Protocol Overview]] — transport, framing and architecture.
-- [[Protocol Reference]] — implemented commands and media transactions.
+- [[BLE Protocol Overview]] — transport, framing and multipart layering.
+- [[Protocol Reference]] — implemented commands, Graffiti transport and media transactions.
 - [[Text and Fonts]] — 16/32/64 text formats, paging and scrolling.
 - [[Media Storage]] — Carousel, Preset, LittleFS and PixelForge coexistence.
 - [[Audio Reactive]] — LEVEL/FFT modes and WLED AudioReactive integration.
 - [[Architecture]] — software components and ownership model.
-- [[Build Profiles]] — PlatformIO environments and WLED baselines.
+- [[Build Profiles]] — PlatformIO environments, partitions and WLED baselines.
 - [[Testing and Qualification]] — validation methodology and current status.
 - [[Troubleshooting]] — common build, BLE, media and display problems.
-- [[Development History]] — major milestones from 0.8.x to 0.9.0.
+- [[Development History]] — major milestones from 0.8.x through 0.9.1.
 
 ## Release identification
 
 The project uses two version values:
 
-- **release**: the public release line, for example `0.9.0`;
+- **release**: the public release line, for example `0.9.1`;
 - **build**: the exact internal build identifier used while developing or qualifying a release.
 
-For the final 0.9.0 release both values are exactly `0.9.0`.
+For the final 0.9.1 release both values are exactly `0.9.1`.
 
 ## Scope
 
-This Wiki documents the behavior implemented and verified by the WLED Usermod. The standalone ESP32 emulator project remains useful for protocol archaeology and for comparing behavior with captured original-device traffic, but WLED-specific behavior is documented here.
+This Wiki documents the behavior implemented and verified by the WLED Usermod. The standalone ESP32 emulator remains useful for protocol archaeology and for comparing behavior with captured original-device traffic, but WLED-specific behavior is documented here.
 
 ## Security note
 

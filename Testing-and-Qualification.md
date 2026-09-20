@@ -1,74 +1,82 @@
-The project uses multiple validation layers.
+The project uses host regression, sanitizer checks, build-profile validation and physical hardware qualification.
 
 ## Host regression suite
 
-The host suite covers areas including:
+`./run_host_tests.sh` covers protocol framing/ACKs, BLE framing, FA02 assembly, Bulk/CRC, Graffiti multipart, renderer output, TEXT paging and 64-pixel payloads, audio mapping, alarms/programs, Preset/Carousel failure paths, GIF/media handling, WLED ownership, PlatformIO profile normalization, partition geometry and release-package consistency.
 
-- build profiles;
-- protocol framing and ACK behavior;
-- BLE framing;
-- FA02 assembly;
-- Bulk transfer and CRC32;
-- renderer output;
-- TEXT paging and 64-pixel payloads;
-- audio source mapping;
-- alarms and programs/schedules;
-- Preset and Carousel routing/failure paths;
-- GIF/media handling;
-- WLED ownership transitions;
-- package/documentation invariants.
+Critical components can also be run with AddressSanitizer/UndefinedBehaviorSanitizer through `./run_host_sanitizers.sh`; component-level runs are used when the execution environment imposes a global timeout.
 
-The C++ host tests are compiled with strict warnings (`-Wall -Wextra -Werror -pedantic`).
-
-## Sanitizers
-
-Critical components are exercised with AddressSanitizer and UndefinedBehaviorSanitizer. Larger suites may also be run component-by-component when an execution environment imposes a global time limit.
-
-## Filesystem failure tests
-
-Preset and Carousel include fault-injection coverage for transaction/rollback paths so a failed rename/write/manifest operation cannot silently produce a mixed active state.
-
-Preset recovery intentionally differs from persistent features: Preset is volatile and is cleared at reboot.
-
-## 0.9.0 release qualification
+## MatrixPortal / HUB75 qualification
 
 Reference platform:
 
 ```text
 Adafruit MatrixPortal ESP32-S3
 64x64 HUB75 panel
-WLED 0.17.0-devV5
-commit 06ae26db67107cb3f6a3d107a92340035991a063
+WLED 17.0.0-devV5
+06ae26db67107cb3f6a3d107a92340035991a063
 ```
 
-The 0.9.0 release qualification includes:
+Validated areas include native 64x64 rendering, logical 16x16/32x32 scaling, 64-pixel TEXT and full 16654-byte payloads, multi-row static TEXT, GIF/image playback, Clock/timers/scoreboard, live TEXT ownership, audio effects, Alarm and Program/Schedule, Preset and Carousel, WLED ownership transitions, LittleFS coexistence and reset behavior.
 
-- native 64x64 rendering;
-- 16x16 and 32x32 logical profiles through the universal scaler;
-- 64-pixel TEXT and complete 16654-byte payload path;
-- multi-row non-scrolling TEXT;
-- GIF/image playback;
-- Clock/timers/scoreboard;
-- native 64x64 Clock combined date layouts for styles 0 and 3;
-- resolution-specific Clock/timer separator alignment;
-- live TEXT takeover from active Preset/Carousel playback;
-- audio effects;
-- Alarm and Program/Schedule;
-- Preset and Carousel;
-- WLED/iDotMatrix ownership transitions;
-- LittleFS coexistence with independent WLED/PixelForge files;
-- reset behavior preserving unrelated filesystem content.
+For native 64x64 Clock styles 0 and 3, final 0.9.1 validation keeps HH:MM unchanged while moving only the date `/` and month two physical LEDs right.
+
+## Graffiti full-raster validation — 0.9.1
+
+Evidence chain:
+
+1. Bluetooth capture from the official 64x64 app;
+2. standalone emulator B171 implementation;
+3. host regression reproducing exact `4096 + 4096 + 4096` packet flow and ACKs;
+4. physical MatrixPortal/HUB75 validation using several complex photographic images from the official app.
+
+Result: **hardware-validated** on the qualified 64x64 target.
+
+## ESP32-C3 4 MB OTA qualification — 0.9.1
+
+```text
+Controller : ESP32-C3 SuperMini, 4 MB
+Display    : WS2812B ECO 16x16
+WLED       : d55037f7510541eddc390c8f3d01afc5787aa44a
+Framework  : Arduino 3.3.8 / ESP-IDF 5.5.4 shared-RMT
+BLE        : NimBLE-Arduino 2.5.1
+Profile    : overrides/esp32c3-16x16-audio-ota.ini
+Environment: esp32c3dev_idotmatrix_audio_16x16_ota
+```
+
+Measured validated firmware:
+
+```text
+firmware.bin                 1,551,008 bytes
+OTA slot                     1,703,936 bytes
+headroom                       152,928 bytes (~149 KiB)
+LittleFS nominal                    640 KiB
+```
+
+Hardware stress result:
+
+- initial USB/serial install of the new partition table: PASS;
+- three consecutive WLED OTA updates: PASS;
+- 12 Carousel assets: PASS;
+- six Preset assets / playback: PASS;
+- three Schedule activities: PASS;
+- BLE + shared-RMT + AudioReactive + GIF cache: PASS;
+- return to native WLED effects: PASS;
+- persistent Carousel/Schedule filesystem content across OTA: PASS;
+- Preset playback before OTA and intentional Preset cleanup on OTA reboot: PASS.
+
+Representative post-stress diagnostics: about 62,384 bytes free heap, 31,756-byte historical minimum and 49,152-byte largest free block. No progressive fragmentation, reboot or BLE/LED failure was observed in the reported test.
+
+Result: **hardware-validated** for the stated board/display/WLED baseline.
+
+## Filesystem failure paths
+
+Preset and Carousel host tests inject rename/write/manifest failures and verify rollback behavior. Preset remains deliberately volatile and is cleared at reboot.
 
 ## Physical 32x32 status
 
-A dedicated physical 32x32 panel is not required for the 0.9.0 release qualification. The logical 32x32 path has been exercised through the 64x64 hardware/scaler and remains a candidate for community validation.
+A dedicated physical 32x32 panel remains pending. The logical 32x32 path has been exercised through the 64x64 hardware/scaler.
 
 ## Community qualification
 
-Hardware reports are actively encouraged. See [[Supported Hardware]] and [[Hardware Compatibility Report]]. A board may move through these states:
-
-```text
-Experimental -> Simulated/Validated -> Qualified
-```
-
-Promotion is evidence-based and should include the exact WLED commit plus a reproducible test result.
+See [[Hardware Compatibility Report]]. Record exact WLED commit, iDotMatrix release/build, environment, hardware and PASS/FAIL/NOT TESTED results. Project status should be promoted only from reproducible evidence.

@@ -2,7 +2,7 @@ The official application sends glyph bitmaps; the Usermod does not substitute a 
 
 ## Supported logical font sizes
 
-The released 0.9.0 renderer supports the captured 16, 32 and 64-pixel font families appropriate to the selected logical matrix profile.
+The released 0.9.1 renderer supports the captured 16, 32 and 64-pixel font families appropriate to the selected logical matrix profile.
 
 ### Availability by logical profile
 
@@ -25,7 +25,7 @@ The original 64x64 path can carry up to 64 glyph records:
 = 16654 bytes
 ```
 
-0.9.0 accepts this complete size end-to-end for:
+0.9.1 accepts this complete size end-to-end for:
 
 - live Bulk TEXT;
 - Carousel TEXT;

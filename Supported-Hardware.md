@@ -1,3 +1,5 @@
+Current stable release: **0.9.1**.
+
 The hardware section is organized by **component**, not by pre-defined board/display bundles. Each catalog entry can include the actual product photograph, technical characteristics, project-specific notes and an independent support status.
 
 This distinction is intentional:

@@ -1,6 +1,7 @@
-**iDotMatrix WLED Usermod 0.9.0 — stable**
+**iDotMatrix WLED Usermod 0.9.1 — stable**
 
 - [[Home]]
+- [[Release 0.9.1]]
 - [[Release 0.9.0]]
 - [[Getting Started]]
 - **Hardware**
@@ -10,14 +11,16 @@
   - [[Peripherals]]
   - [[Tested Combinations]]
   - [[Hardware Compatibility Report]]
-- [[Display and Resolution Model]]
-- [[BLE Protocol Overview]]
-- [[Protocol Reference]]
-- [[Text and Fonts]]
-- [[Media Storage]]
-- [[Audio Reactive]]
-- [[Architecture]]
-- [[Build Profiles]]
-- [[Testing and Qualification]]
-- [[Troubleshooting]]
-- [[Development History]]
+- **Implementation**
+  - [[Display and Resolution Model]]
+  - [[BLE Protocol Overview]]
+  - [[Protocol Reference]]
+  - [[Text and Fonts]]
+  - [[Media Storage]]
+  - [[Audio Reactive]]
+  - [[Architecture]]
+- **Build / Validation**
+  - [[Build Profiles]]
+  - [[Testing and Qualification]]
+  - [[Troubleshooting]]
+  - [[Development History]]

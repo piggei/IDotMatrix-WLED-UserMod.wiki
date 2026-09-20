@@ -1,3 +1,5 @@
+> **Previous stable release.** The current stable release is [[Release 0.9.1]].
+
 **Status:** Stable release  
 **Release:** `0.9.0`  
 **Build:** `0.9.0`
@@ -24,7 +26,7 @@
 ```text
 Board:       Adafruit MatrixPortal S3
 Display:     64x64 HUB75 RGB panel
-WLED:        0.17.0-devV5
+WLED:        17.0.0-devV5
 Commit:      06ae26db67107cb3f6a3d107a92340035991a063
 Environment: adafruit_matrixportal_esp32s3_idotmatrix_64x64
 ```

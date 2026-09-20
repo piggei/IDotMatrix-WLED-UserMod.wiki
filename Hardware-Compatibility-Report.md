@@ -64,6 +64,7 @@ Mark each item `PASS`, `FAIL`, or `NOT TESTED`.
 - Brightness:
 - Clock:
 - Static images:
+- Graffiti full-raster / DIY image upload:
 - GIF:
 - TEXT 16:
 - TEXT 32:
@@ -74,6 +75,8 @@ Mark each item `PASS`, `FAIL`, or `NOT TESTED`.
 - Carousel:
 - Reset:
 - Reboot/reconnect:
+- OTA update:
+- Filesystem content after OTA:
 - AudioReactive LEVEL effects:
 - AudioReactive FFT effects:
 - Extended soak test:

@@ -8,7 +8,7 @@ A board appearing here means that its hardware characteristics are documented. C
 
 ![Adafruit MatrixPortal S3](images/adafruit-matrixportal-s3.jpg)
 
-> **Project status:** Qualified controller / primary 0.9.0 platform
+> **Project status:** Qualified controller / primary 0.9.x platform
 
 The **Adafruit MatrixPortal S3** is a plug-and-play ESP32-S3 controller designed specifically for HUB75 RGB LED matrices. It connects directly to compatible HUB75 panels and includes the matrix interface and level-shifting hardware on the board.
 
@@ -45,7 +45,7 @@ The **Adafruit MatrixPortal S3** is a plug-and-play ESP32-S3 controller designed
 | Item | Value |
 |---|---|
 | WLED environment | `adafruit_matrixportal_esp32s3_idotmatrix_64x64` |
-| Qualified WLED baseline | WLED 0.17.0-devV5 |
+| Qualified WLED baseline | WLED 17.0.0-devV5 |
 | Qualified WLED commit | `06ae26db67107cb3f6a3d107a92340035991a063` |
 | Primary qualified display | 64x64 HUB75 RGB panel |
 | Project role | Primary controller for iDotMatrix WLED Usermod 0.9 |
@@ -86,6 +86,7 @@ The **ESP32-C3 SuperMini** is a very small ESP32-C3 development board used by th
 - Used by the project as the compact ESP32-C3 / 16x16 reference board.
 - No PSRAM is required for the qualified legacy 16x16 path.
 - An AudioReactive build profile is available.
+- Release 0.9.1 adds a hardware-validated AudioReactive + dual-slot OTA profile for the 4 MB board.
 - The project burn/soak investigation on this hardware did not identify a firmware stability problem; an observed power-off was ultimately traced to an external Home Assistant light command.
 - A directly driven 5 V active buzzer was found too weak on the tested GPIO path; an external transistor/MOSFET driver is recommended when a buzzer is required.
 
@@ -97,8 +98,10 @@ The **ESP32-C3 SuperMini** is a very small ESP32-C3 development board used by th
 | Primary display generation | 16x16 |
 | WLED output path | Shared-RMT / IDF5 qualified path |
 | Historical qualified WLED commit | `d55037f7510541eddc390c8f3d01afc5787aa44a` |
-| Release override | `platformio_override.ini.c3` |
+| Conservative override | `overrides/esp32c3-16x16.ini` |
 | PlatformIO environment | `esp32c3dev_idotmatrix_16x16` |
+| OTA override | `overrides/esp32c3-16x16-audio-ota.ini` |
+| OTA environment | `esp32c3dev_idotmatrix_audio_16x16_ota` |
 | Project role | Legacy compact controller |
 
 ---

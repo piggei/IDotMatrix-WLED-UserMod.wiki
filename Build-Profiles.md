@@ -3,10 +3,19 @@ Build profiles combine two independent choices:
 1. the maximum logical iDotMatrix/media profile compiled into the Usermod;
 2. the actual WLED hardware environment controlling MCU, flash, PSRAM and physical output.
 
-## Primary 0.9.0 profile
+Release identification for this Wiki:
 
 ```text
-Override: platformio_override.ini.matrixportal-s3-hub75
+release=0.9.1
+build=0.9.1
+```
+
+PlatformIO templates live under `overrides/`; custom partition tables live under `partitions/`.
+
+## Primary MatrixPortal profile
+
+```text
+Override: overrides/matrixportal-s3-hub75.ini
 Environment: adafruit_matrixportal_esp32s3_idotmatrix_64x64
 Logical profiles: 16x16, 32x32, 64x64
 Physical output: WLED native HUB75
@@ -15,92 +24,102 @@ Physical output: WLED native HUB75
 Qualified WLED baseline:
 
 ```text
-WLED 0.17.0-devV5
+WLED 17.0.0-devV5
 06ae26db67107cb3f6a3d107a92340035991a063
 ```
 
-The MatrixPortal profile deliberately inherits `${common.default_usermods}` from that pinned qualification baseline and then adds iDotMatrix. Therefore WLED commit pinning is part of build reproducibility.
+The MatrixPortal profile inherits the official upstream MatrixPortal environment, pinout, native HUB75 backend, ESP-IDF 5.x stack, PSRAM setup, partition table and OTA policy. It preserves `${common.default_usermods}` from the pinned WLED revision and adds iDotMatrix.
 
-`0.17.0-devV5` is the name of the qualified upstream WLED baseline. The released iDotMatrix Usermod itself is `release=0.9.0`, `build=0.9.0`.
+`17.0.0-devV5` is the qualified upstream **WLED** version name; it is not an iDotMatrix development build identifier.
 
-## Legacy qualified profiles
+## ESP32-C3 profiles
 
-### Classic ESP32 / 16x16
-
-- WLED 16.0.1
-- Arduino 2.0.17 / ESP-IDF 4.4.7 class baseline
-- I2S LED output path
-- NimBLE 1.4.3
-- single-app/no-OTA partition policy in supplied overrides
-
-### ESP32-C3 / WS2812B 16x16
+All C3 profiles inherit `env:esp32c3dev` from the pinned WLED baseline:
 
 ```text
-Override: platformio_override.ini.c3
+d55037f7510541eddc390c8f3d01afc5787aa44a
+Arduino 3.3.8 / ESP-IDF 5.5.4
+WLED shared-RMT
+NimBLE-Arduino 2.5.1
+```
+
+### iDotMatrix-only / no OTA
+
+```text
+Override: overrides/esp32c3-16x16.ini
 Environment: esp32c3dev_idotmatrix_16x16
-WLED commit: d55037f7510541eddc390c8f3d01afc5787aa44a
+Partition: partitions/WLED_ESP32_4MB_IDOT_NO_OTA.csv
 ```
 
-- qualified on the ESP32-C3 SuperMini 4 MB board;
-- native 16x16 WS2812B ECO matrix;
-- WLED IDF5/shared-RMT path;
-- NimBLE 2.x;
-- single-app/no-OTA partition policy;
-- optional AudioReactive-specific profile available through `platformio_override.ini.c3-audio`.
+### AudioReactive / no OTA
 
-The supplied release environment inherits WLED's C3 environment rather than defining a standalone PlatformIO board profile. This inheritance is required so the WLED platform, framework packages, shared-RMT configuration and common build flags remain consistent with the qualified base.
-
-A local custom environment such as `esp32c3_ws2812_16` is **not** one of the supplied release environments. If you create one manually, it must either inherit a valid WLED environment (for example `extends = env:esp32c3dev`) or explicitly define a PlatformIO `platform`. Otherwise PlatformIO can recognize the environment name but fails at build time with `UndefinedEnvPlatformError`.
-
-## Build commands
-
-### MatrixPortal S3 / HUB75 64x64
-
-```bash
-cp ../wled-usermod-idotmatrix/platformio_override.ini.matrixportal-s3-hub75 platformio_override.ini
-pio run -e adafruit_matrixportal_esp32s3_idotmatrix_64x64 -t clean
-pio run -e adafruit_matrixportal_esp32s3_idotmatrix_64x64
+```text
+Override: overrides/esp32c3-16x16-audio.ini
+Environment: esp32c3dev_idotmatrix_audio_16x16
+Partition: partitions/WLED_ESP32_4MB_IDOT_NO_OTA.csv
 ```
 
-### ESP32-C3 SuperMini / WS2812B 16x16
+### AudioReactive + dual-slot OTA
 
-Use the supplied C3 override instead of recreating the environment manually:
-
-```bash
-cp ../wled-usermod-idotmatrix/platformio_override.ini.c3 platformio_override.ini
-pio run -e esp32c3dev_idotmatrix_16x16 -t clean
-pio run -e esp32c3dev_idotmatrix_16x16
+```text
+Override: overrides/esp32c3-16x16-audio-ota.ini
+Environment: esp32c3dev_idotmatrix_audio_16x16_ota
+Partition: partitions/WLED_ESP32_4MB_IDOT_OTA.csv
 ```
 
-For the optional local-microphone AudioReactive build:
+This profile is hardware-validated on ESP32-C3 SuperMini 4 MB + WS2812B ECO 16x16. The exact validated Usermod set is:
 
-```bash
-cp ../wled-usermod-idotmatrix/platformio_override.ini.c3-audio platformio_override.ini
-pio run -e esp32c3dev_idotmatrix_audio_16x16 -t clean
-pio run -e esp32c3dev_idotmatrix_audio_16x16
+```ini
+custom_usermods =
+  audioreactive
+  animartrix
+  wled-usermod-idotmatrix = symlink://../wled-usermod-idotmatrix
 ```
 
-Do not reuse old iDotMatrix development `platformio_override.ini` files containing obsolete build labels, diagnostic paths, or alternate repository paths. The overrides shipped in the 0.9.0 source package are the reference configuration.
+The validated `firmware.bin` measured 1,551,008 bytes.
+
+## Validated 4 MB OTA partition table
+
+`partitions/WLED_ESP32_4MB_IDOT_OTA.csv`:
+
+```text
+nvs       0x009000  0x005000
+otadata   0x00E000  0x002000
+app0      0x010000  0x1A0000
+app1      0x1B0000  0x1A0000
+LittleFS  0x350000  0x0A0000
+coredump  0x3F0000  0x010000
+```
+
+This provides two 1,703,936-byte application slots, 640 KiB nominal LittleFS and a 64 KiB coredump partition. The validated image leaves 152,928 bytes (about 149 KiB) free in each OTA slot.
+
+Hardware validation completed three consecutive WLED OTA cycles with 12 Carousel assets, six Preset assets, a three-activity Schedule, BLE, shared-RMT output, GIF cache and AudioReactive active in the same build.
+
+## Legacy no-OTA partition tables
+
+| Flash | Partition table | Application slot | Filesystem |
+|---:|---|---:|---:|
+| 4 MB | `partitions/WLED_ESP32_4MB_IDOT_NO_OTA.csv` | `0x2F0000` | `0x0F0000` |
+| 8 MB | `partitions/WLED_ESP32_8MB_IDOT_NO_OTA.csv` | `0x400000` | `0x3E0000` |
+| 16 MB | `partitions/WLED_ESP32_16MB_IDOT_NO_OTA.csv` | `0x600000` | `0x9E0000` |
+| 32 MB | `partitions/WLED_ESP32_32MB_IDOT_NO_OTA.csv` | `0x600000` | `0x19E0000` |
+
+Their matching legacy overrides define `WLED_DISABLE_OTA`.
 
 ## Generic media profiles
 
-The repository also contains 16x16/32x32/64x64-capable overrides used for testing or additional hardware. Availability of a profile does not automatically mean the corresponding board/display combination is qualified.
+The repository also supplies:
 
-## OTA policy
+```text
+overrides/16x16.ini
+overrides/32x32.ini
+overrides/64x64.ini
+overrides/64x64-lite.ini
+overrides/hub75-legacy.ini
+```
 
-The policies intentionally differ:
-
-- legacy classic/C3 release profiles use single-application/no-OTA layouts;
-- the 0.9 MatrixPortal profile retains upstream WLED partitioning and OTA behavior from the pinned qualification commit.
+Availability of an environment does not automatically mean that every board/display combination is physically qualified.
 
 ## Reproducibility rule
 
-When reporting or qualifying hardware, always record:
-
-- Usermod release/build;
-- WLED version and full commit SHA;
-- exact PlatformIO environment;
-- override file;
-- board/flash/PSRAM details.
-
-See [[Hardware Compatibility Report]].
+When reporting or qualifying hardware, always record Usermod release/build, WLED version and full SHA, exact PlatformIO environment, override file, board/flash/PSRAM details and the tests performed. See [[Hardware Compatibility Report]].
