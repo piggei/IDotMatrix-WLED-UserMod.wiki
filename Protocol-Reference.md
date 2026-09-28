@@ -1,4 +1,4 @@
-This page summarizes the protocol subset implemented by iDotMatrix WLED Usermod **0.9.1**. It distinguishes captured protocol facts from WLED integration choices; it does not claim that every command of every original device is known.
+This page summarizes the protocol subset implemented by iDotMatrix WLED Usermod **0.9.2**. It distinguishes captured protocol facts from WLED integration choices; it does not claim that every command of every original device is known.
 
 For field-level implementation details, `PROTOCOL.md` in the source package is the canonical release reference.
 
@@ -143,6 +143,13 @@ Style 2 time-separator optical correction: 16x16 unchanged, 32x32 one LED left, 
 
 Smaller profiles retain the reconstructed 30 s time / 5 s date alternation when date display is enabled.
 
+
+### Clock presentation persistence — 0.9.2 development
+
+The wire command remains unchanged. The Usermod now persists the last stable Clock style, 12/24-hour mode, date visibility and RGB colour in NVS. These values are loaded before standalone Clock fallback can run, so selecting the iDotMatrix WLED effect before reconnecting the phone preserves the previous Clock appearance.
+
+The existing short protection against transient `showDate=0` packets during Clock entry/style changes remains in place. Device reset `03 80` clears these stored presentation preferences.
+
 ## Countdown
 
 ```text
@@ -170,6 +177,10 @@ The normal Bulk header is 16 bytes. Major types:
 - `0x03` TEXT.
 
 Generic Bulk status is `0x01` while incomplete and `0x03` at terminal completion. TEXT can reach **16654 bytes**, sufficient for 64 complete 32x64 glyph records.
+
+## Buzzer hardware configuration — 0.9.2 development
+
+Active/passive buzzer selection and electrical trigger polarity are local Usermod settings and do **not** add BLE fields. Alarm and Program/Schedule continue to use the same protocol buzzer/sound flags. Passive output uses a 2 kHz ESP32 LEDC square wave and returns to the selected inactive trigger level while silent.
 
 ## Alarm multipart media
 

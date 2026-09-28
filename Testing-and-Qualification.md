@@ -80,3 +80,19 @@ A dedicated physical 32x32 panel remains pending. The logical 32x32 path has bee
 ## Community qualification
 
 See [[Hardware Compatibility Report]]. Record exact WLED commit, iDotMatrix release/build, environment, hardware and PASS/FAIL/NOT TESTED results. Project status should be promoted only from reproducible evidence.
+
+## 0.9.2 buzzer / Clock qualification
+
+Final hardware qualification is complete for the 0.9.2 release. The promoted `0.9.2-dev.8` baseline confirmed:
+
+- active buzzer behavior remains unchanged;
+- passive buzzer operation uses the non-blocking 2 kHz LEDC path;
+- a low-level-trigger passive module produces the expected three-tone test, then returns to silent HIGH idle with no residual sound or heating;
+- **Buzzer Type** immediately switches between the single relevant **Active buzzer active-high:** or **Passive buzzer trigger:** control;
+- **Test buzzer** appears once and the saved-settings warning is shown on the following line;
+- the final title/spacing presentation is correct;
+- Clock presentation preferences persist and are restored before standalone Clock fallback;
+- transient `showDate=0` protection remains intact;
+- device reset clears persisted Clock presentation state.
+
+Host regression, PlatformIO-profile checks, package-consistency checks and documentation/link validation are part of the final release gate. The final `0.9.2` build changes only release/build identification and documentation relative to the qualified dev.8 runtime baseline.

@@ -1,3 +1,5 @@
+> **0.9.2 development note:** the hardware-independent buzzer pattern engine now drives either an active static-GPIO backend or a passive 2 kHz LEDC backend. Clock presentation preferences are persisted by the Usermod in NVS and seed the adapter before standalone Clock fallback. No BLE packet format changes are involved.
+
 The Usermod is designed as a compatibility layer, not as an alternative WLED display driver.
 
 ## High-level data flow

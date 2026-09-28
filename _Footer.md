@@ -1,1 +1,1 @@
-iDotMatrix WLED Usermod — documentation for stable release 0.9.1.
+iDotMatrix WLED Usermod — stable release 0.9.2.

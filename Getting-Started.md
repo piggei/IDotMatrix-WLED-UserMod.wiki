@@ -1,4 +1,4 @@
-This page describes the primary **0.9.1 MatrixPortal S3 / HUB75 64x64** installation path. Use the released 0.9.1 source package or `v0.9.1` tag and avoid mixing it with old development overrides.
+This page describes the primary **0.9.2 MatrixPortal S3 / HUB75 64x64** installation path. Use the released 0.9.2 source package or `v0.9.2` tag and avoid mixing it with old development overrides.
 
 ## Reference hardware
 
@@ -50,8 +50,8 @@ Configure the HUB75 matrix through normal WLED settings. WLED owns physical pane
 After boot, `/json/info` should report:
 
 ```text
-release=0.9.1
-build=0.9.1
+release=0.9.2
+build=0.9.2
 ```
 
 Then verify BLE advertising, app connection, Device Info screen type, the `iDotMatrix` WLED effect, brightness/power, and at least one image/GIF and TEXT object.
@@ -94,7 +94,7 @@ The C3 environments deliberately inherit `env:esp32c3dev`. A hand-written enviro
 
 ## Build-support directories
 
-Release 0.9.1 keeps build-support files out of the repository root:
+Release 0.9.2 keeps build-support files out of the repository root:
 
 ```text
 overrides/   PlatformIO override templates

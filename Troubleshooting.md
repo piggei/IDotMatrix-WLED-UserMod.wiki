@@ -4,22 +4,22 @@ Check that WLED exposes the `iDotMatrix` effect, logical ScreenType matches the 
 
 ## A live TEXT screen is replaced after a few seconds
 
-0.9.1 suspends active Preset/Carousel playback when live TEXT arrives. Verify:
+0.9.2 suspends active Preset/Carousel playback when live TEXT arrives. Verify:
 
 ```text
-release=0.9.1
-build=0.9.1
+release=0.9.2
+build=0.9.2
 ```
 
 If the problem persists, collect `/json/info` and serial logs.
 
 ## Font 64 is selectable but large text fails
 
-0.9.1 supports the complete **16654-byte** 64-glyph / 32x64 TEXT object. Older builds with a 4096-byte transport limit can fail on long font-64 content.
+0.9.2 supports the complete **16654-byte** 64-glyph / 32x64 TEXT object. Older builds with a 4096-byte transport limit can fail on long font-64 content.
 
 ## Large Graffiti images fail while small ones work
 
-0.9.1 implements the original full-raster multipart path. A 64x64 raster is normally three complete FA02 packets carrying 4096 RGB bytes each. Verify that the device is actually running 0.9.1 and that the client is receiving intermediate `05 00 00 00 02` ACKs followed by final `05 00 00 00 01`.
+0.9.2 retains the original full-raster multipart path. A 64x64 raster is normally three complete FA02 packets carrying 4096 RGB bytes each. Verify that the device is actually running 0.9.2 and that the client is receiving intermediate `05 00 00 00 02` ACKs followed by final `05 00 00 00 01`.
 
 Compact inline PNG is a separate single-logical-packet format and should not be confused with full-raster Graffiti.
 

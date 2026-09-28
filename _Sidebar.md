@@ -1,6 +1,7 @@
-**iDotMatrix WLED Usermod 0.9.1 — stable**
+**iDotMatrix WLED Usermod 0.9.2 — stable**
 
 - [[Home]]
+- [[Release 0.9.2]]
 - [[Release 0.9.1]]
 - [[Release 0.9.0]]
 - [[Getting Started]]

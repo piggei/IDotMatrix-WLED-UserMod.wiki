@@ -3,11 +3,11 @@ Build profiles combine two independent choices:
 1. the maximum logical iDotMatrix/media profile compiled into the Usermod;
 2. the actual WLED hardware environment controlling MCU, flash, PSRAM and physical output.
 
-Release identification for this Wiki:
+Stable release identification:
 
 ```text
-release=0.9.1
-build=0.9.1
+release=0.9.2
+build=0.9.2
 ```
 
 PlatformIO templates live under `overrides/`; custom partition tables live under `partitions/`.
