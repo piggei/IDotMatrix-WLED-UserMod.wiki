@@ -1,3 +1,5 @@
+> **Previous stable release.** The current stable release is [[Release 0.9.2]].
+
 **Status:** Stable release  
 **Release:** `0.9.1`  
 **Build:** `0.9.1`

@@ -178,9 +178,9 @@ The normal Bulk header is 16 bytes. Major types:
 
 Generic Bulk status is `0x01` while incomplete and `0x03` at terminal completion. TEXT can reach **16654 bytes**, sufficient for 64 complete 32x64 glyph records.
 
-## Buzzer hardware configuration — 0.9.2 development
+## External buzzer service — 0.9.3
 
-Active/passive buzzer selection and electrical trigger polarity are local Usermod settings and do **not** add BLE fields. Alarm and Program/Schedule continue to use the same protocol buzzer/sound flags. Passive output uses a 2 kHz ESP32 LEDC square wave and returns to the selected inactive trigger level while silent.
+The BLE wire protocol is unchanged. Alarm and Program/Schedule continue to use the same protocol buzzer/sound flags, but iDotMatrix no longer owns electrical buzzer configuration. When the standalone WLED Buzzer Usermod is compiled and ready, iDotMatrix translates sound events into requests through the optional weak-link Buzzer service bridge. GPIO, Active/Passive type, polarity, LEDC and timing belong exclusively to the external Usermod.
 
 ## Alarm multipart media
 
@@ -233,3 +233,7 @@ Activation is transactional within the current session. Preset files are cleared
 ## Audio / Rhythm
 
 LEVEL and FFT packet formats are unchanged whether renderer values come from phone/BLE or the optional WLED AudioReactive bridge. AudioReactive exports 16 GEQ bands; adjacent pairs are averaged to the eight legacy iDotMatrix bands.
+
+## External buzzer service mapping
+
+The BLE wire protocol does not change in 0.9.3. Alarm buzzer fields and Program/Schedule sound flags retain their existing meanings. The implementation change is local: iDotMatrix translates those events to weak-link Buzzer service calls when the standalone WLED Buzzer Usermod is compiled and enabled. No GPIO, polarity or tone-generation fields are added to the BLE protocol.

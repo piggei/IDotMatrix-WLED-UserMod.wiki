@@ -1,10 +1,70 @@
-## 0.9.2 — stable release
+## 0.9.3 — stable external buzzer integration
 
-- Promotes the hardware-validated `0.9.2-dev.8` baseline to `release=0.9.2`, `build=0.9.2`.
-- Adds active/passive buzzer support and the hardware-validated safe idle handling for passive low-level-trigger modules.
-- Adds persistent Clock presentation preferences restored before standalone Clock fallback.
-- Finalizes the conditional Buzzer settings UI and presentation cleanup.
-- Final promotion introduces no new runtime behavior beyond release/build identification.
+- Promoted hardware-qualified `0.9.3-rc.1` directly to stable 0.9.3 with no functional runtime changes beyond the build identifier.
+- Final hardware validation covered provider-present/provider-absent builds, BLE connect/disconnect, Countdown, Alarm repeat/stop, Program/Schedule, reboot/persistence and negative sound-policy checks.
+- Final ESP32-C3 soak validation exercised Carousel/GIF activity, animations, Alarm and Program operations without progressive heap degradation.
+- Qualified WLED Buzzer Usermod release 0.1.0 / build final as the external sound provider.
+
+## 0.9.3-rc.1 — external buzzer integration release candidate
+
+- Renumbered the hardware-tested external-buzzer integration from temporary 0.10.0 development identifiers to release 0.9.3.
+- Promoted the tested runtime without functional changes beyond release/build identity.
+- Qualified builds with and without WLED Buzzer Usermod and verified the conditional Buzzer Enable control.
+- Qualified BLE connect/disconnect, natural Countdown, Alarm and Program/Schedule sound routing.
+- Updated the recommended external provider to WLED Buzzer Usermod 0.1.0-rc.7, including the 550 ms repeat-only `triple_beep` gap used by Alarm.
+
+## 0.10.0-dev.2 — optional bridge hardening
+
+- First dev.1 hardware pass confirmed connection, Countdown, Alarm and Program/Schedule through the external Buzzer Usermod.
+- Alarm now uses looping `triple_beep` instead of the siren-like `alarm` sound.
+- BLE disconnection now maps to `disconnect`.
+- Replaced direct `WLEDBuzzerService.h` detection with a weak `extern "C"` bridge supplied by WLED Buzzer Usermod 0.1.0 / rc.6.
+- The iDotMatrix-only build no longer pulls a sibling Buzzer repository through PlatformIO LDF.
+
+## 0.10.0-dev.1 — external buzzer service migration
+
+- Removed the internal `IDotMatrixBuzzer` engine and all buzzer GPIO/Active/Passive/polarity/LEDC/timer code.
+- Removed the local buzzer-test endpoint and Test button.
+- Added optional `WLEDBuzzerService` consumer integration.
+- Reduced iDotMatrix Buzzer settings to **Enable** plus the orange dependency note.
+- Disabled the control automatically when the external Buzzer Usermod is not compiled.
+- Preserved logical Alarm, Program/Schedule, Countdown and BLE connection sound events.
+- Stable 0.9.2 remains the qualification baseline pending hardware validation of the new service boundary.
+
+## 0.9.2 — stable buzzer/Clock release
+
+- Promoted the final hardware-qualified 0.9.2 development baseline to stable `release=0.9.2`, `build=0.9.2` with no runtime changes in the packaging step.
+- Hardware requalification confirmed Test buzzer, BLE connection, natural Countdown completion, Alarm and Program/Schedule runtime sound paths.
+- Retained the ESP-IDF `esp_timer` 2 ms buzzer service, phase-preserving deadlines, timing diagnostics, Passive 2 kHz backend and safe trigger-low idle handling.
+- Consolidated Active/Passive settings, final UI cleanup, runtime routing fixes, post-media-load timing correction and persistent Clock presentation preferences.
+
+## 0.9.2-dev.11 — real-time buzzer scheduling
+
+- Physical testing after dev.10 still showed audible Alarm/Program timing imperfections.
+- Comparison with 0.9.0-rc.3 confirmed that the older branch used the same WLED-loop-driven buzzer scheduler.
+- ESP32 buzzer-envelope service now runs from ESP-IDF `esp_timer` at 2 ms cadence instead of depending on WLED loop timing.
+- Added serialized timer/WLED task access, phase-preserving deadlines, WLED-loop fallback, and `/json/info` timing/lateness diagnostics.
+- Audible pattern constants and Active/Passive hardware behavior remain unchanged.
+
+## 0.9.2-dev.10 — Alarm/Program buzzer timing correction
+
+- Comparison with the supplied 0.9.0-rc.3 source confirmed that the core non-blocking buzzer pattern engine is unchanged; the timing defect was in the automation callers.
+- Alarm and Program/Schedule synchronously load their media before starting sound. Dev.9 still passed the pre-load loop timestamp into the buzzer, so variable load time could make the first 90 ms deadline already expired.
+- Alarm now starts its repeating trill from a fresh post-load `millis()` timestamp and measures the configured Alarm duration from that same real activation point.
+- Program/Schedule now starts its finite three-group alert from a fresh post-load timestamp.
+- The 90 ms ON / 70 ms gap / 550 ms group pause, per-Alarm sound flag, Program global sound flag, passive 2 kHz backend, BLE connection beep and Countdown completion trill remain unchanged.
+- Host regression now simulates a 250 ms synchronous media-load delay and verifies the post-load start timestamp for both Alarm and Program/Schedule.
+- Final 0.9.2 promotion remains blocked pending physical timing validation.
+
+## 0.9.2-dev.9 — runtime buzzer routing correction
+
+- Reopens the 0.9.2 development line after dev.8 hardware testing confirmed the configuration-page test but exposed missing runtime buzzer notifications.
+- A direct comparison with the hardware-proven 0.9.1 source confirms that `IDotMatrixBuzzer`, `IDotMatrixAutomation`, `IDotMatrixProtocol`, and `IDotMatrixBLEServer` were unchanged through dev.8; Alarm/Program protocol semantics are therefore preserved.
+- Adds the missing BLE connection notification: one 90 ms low-priority beep.
+- Adds the missing natural Countdown-completion notification: one three-pulse trill, independent of the existing asynchronous FA03 completion reply.
+- Keeps Alarm sound conditional on the per-alarm `buzzer` field and Program/Schedule sound conditional on the global sound flag.
+- Adds regression coverage for audible/silent Alarm, Program/Schedule activation sound, Countdown completion sound and BLE connection sound.
+- Final 0.9.2 promotion is blocked until these runtime paths are physically revalidated.
 
 ## 0.9.2-dev.8 — final settings spacing cleanup
 

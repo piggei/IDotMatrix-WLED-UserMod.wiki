@@ -1,4 +1,4 @@
-> **0.9.2 development note:** the hardware-independent buzzer pattern engine now drives either an active static-GPIO backend or a passive 2 kHz LEDC backend. Clock presentation preferences are persisted by the Usermod in NVS and seed the adapter before standalone Clock fallback. No BLE packet format changes are involved.
+> **0.9.3 note:** iDotMatrix no longer contains a buzzer hardware or timing backend. Optional sound output is delegated to WLED Buzzer Usermod 0.1.0 final through a weak-link C service bridge. Clock presentation preferences remain persisted in NVS. No BLE packet format changes are involved.
 
 The Usermod is designed as a compatibility layer, not as an alternative WLED display driver.
 
@@ -42,6 +42,14 @@ physical LED/HUB75 backend
 - `IDotMatrixWLEDAdapter` — WLED state/ownership integration.
 - `usermod_idotmatrix.cpp` — Usermod lifecycle, configuration and diagnostics.
 
+## External buzzer service boundary
+
+The 0.9.3 line removes the internal buzzer engine and all electrical/timing ownership from iDotMatrix. `IDotMatrixAutomation` publishes only logical Alarm and Program/Schedule sound intent; the top-level Usermod also collects Countdown completion, BLE connection and BLE disconnection events.
+
+iDotMatrix does not include `WLEDBuzzerService.h`. `IDotMatrixBuzzerBridge.h` weak-links the external `extern "C"` service ABI, so a firmware containing only iDotMatrix remains buildable even if the Buzzer repository exists beside WLED. When the bridge is present and ready, Alarm requests looping `triple_beep`, Program/Schedule requests `notification`, Countdown requests `triple_beep`, BLE connection requests `connect`, and BLE disconnection requests `disconnect`. When the bridge is absent, iDotMatrix continues normally with its Buzzer Enable control disabled.
+
+The standalone Buzzer Usermod is the sole owner of GPIO allocation, Active/Passive hardware, polarity, LEDC, volume, sound definitions and playback scheduling.
+
 ## Two-level fragmentation
 
 BLE fragmentation and application multipart are separate. The FA02 assembler first produces one complete logical packet. Feature-specific code can then combine multiple complete FA02 packets into one object.
@@ -83,3 +91,5 @@ The iDotMatrix logical profile is independent from the physical WLED matrix. Sup
 ## Configuration lifecycle
 
 Structural changes such as enabling/disabling the Usermod are restart-required rather than attempting hot teardown/reinitialization of BLE and dependent state.
+
+The optional consumer bridge intentionally exposes only the operations currently required by iDotMatrix: readiness, playing state, named-sound playback, stop and current sound ID. `playRepeat`, raw `beep` and raw `tone` are not required by the current event mapping because Alarm repeat uses the loop flag of named-sound playback.

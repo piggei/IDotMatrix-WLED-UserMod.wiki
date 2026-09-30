@@ -50,8 +50,8 @@ Configure the HUB75 matrix through normal WLED settings. WLED owns physical pane
 After boot, `/json/info` should report:
 
 ```text
-release=0.9.2
-build=0.9.2
+release=0.9.3
+build=0.9.3
 ```
 
 Then verify BLE advertising, app connection, Device Info screen type, the `iDotMatrix` WLED effect, brightness/power, and at least one image/GIF and TEXT object.
@@ -102,3 +102,21 @@ partitions/  custom partition tables
 ```
 
 See [[Build Profiles]] for all supplied environments and partition policies.
+
+## Optional sound support in 0.9.3
+
+To enable iDotMatrix sounds, place the standalone Buzzer repository beside the iDotMatrix repository and add it to WLED `custom_usermods`:
+
+```text
+<workdir>/WLED/
+<workdir>/wled-usermod-idotmatrix/
+<workdir>/wled-usermod-buzzer/
+```
+
+```ini
+custom_usermods =
+  symlink://../wled-usermod-buzzer
+  symlink://../wled-usermod-idotmatrix
+```
+
+If the Buzzer Usermod is omitted, iDotMatrix remains functional but the Buzzer Enable control is disabled and no sound is produced.

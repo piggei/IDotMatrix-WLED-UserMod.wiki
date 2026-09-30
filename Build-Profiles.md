@@ -3,14 +3,29 @@ Build profiles combine two independent choices:
 1. the maximum logical iDotMatrix/media profile compiled into the Usermod;
 2. the actual WLED hardware environment controlling MCU, flash, PSRAM and physical output.
 
-Stable release identification:
+Current development identification:
 
 ```text
-release=0.9.2
-build=0.9.2
+release=0.9.3
+build=0.9.3
 ```
 
+0.9.2 remains the previous qualified baseline.
+
 PlatformIO templates live under `overrides/`; custom partition tables live under `partitions/`.
+
+## Optional WLED Buzzer Usermod 0.1.0 / rc.7
+
+Sound support in 0.9.3 is an optional second out-of-tree Usermod. Add both repositories to `custom_usermods` when sound is required:
+
+```ini
+custom_usermods =
+  symlink://../wled-usermod-buzzer
+  symlink://../wled-usermod-idotmatrix
+```
+
+The supplied iDotMatrix profiles do not force this dependency. Dev.2 uses weak bridge symbols rather than including the external service header, so without the Buzzer Usermod the firmware still builds and the iDotMatrix Buzzer Enable control is disabled.
+
 
 ## Primary MatrixPortal profile
 
