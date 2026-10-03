@@ -4,13 +4,65 @@ A board appearing here means that its hardware characteristics are documented. C
 
 ---
 
+## Waveshare ESP32-S3-RGB-Matrix
+
+![Waveshare ESP32-S3-RGB-Matrix](images/waveshare-esp32-s3-rgb-matrix.webp)
+
+> **Project status:** WLED hardware baseline validated / iDotMatrix 0.9.4 functional + dev.8 staging/telemetry + dev.9 refactor + dev.10 persistent source reuse + dev.11 one-item look-ahead qualified / dev.12 telemetry smoke PASS / 16x16 and 32x32 automatic scaling PASS
+
+The **Waveshare ESP32-S3-RGB-Matrix** is a dedicated HUB75 controller built around the ESP32-S3-N32R16. It combines a large-memory S3 module with direct HUB75 output and additional onboard peripherals.
+
+### Main characteristics
+
+| Item | Value |
+|---|---|
+| MCU | ESP32-S3-N32R16 |
+| Flash | 32 MB |
+| PSRAM | 16 MB |
+| Wireless | 2.4 GHz Wi-Fi + Bluetooth LE |
+| Matrix interface | Direct HUB75 |
+| Audio | ES8311 codec and onboard microphone interfaces |
+| Storage | Micro SD interface |
+| Other onboard peripherals | RTC / IMU and expansion interfaces documented by Waveshare |
+| Current iDotMatrix WLED baseline | WLED 17.0.0-devV5 |
+| Upstream environment | `waveshare_esp32s3_32MB_hub75` |
+| iDotMatrix environment | `waveshare` |
+
+### Physical baseline verified by the project
+
+The board was tested with the official WLED 16.0.1 Waveshare firmware and one 64x64 HUB75 panel:
+
+```text
+LED output = HUB75 (Half Scan)
+panel      = 64 x 64
+count      = 1
+layout     = 1 x 1
+LEDs       = 4096
+```
+
+The full panel renders correctly. The initial four-row symptom was caused by an accidental 16x16 setting in WLED's 2D Matrix configuration, not by the HUB75 pinout, scan mode or panel driver.
+
+### Why it is important for iDotMatrix
+
+- 16 MB of PSRAM gives substantially more headroom than the existing MatrixPortal qualification target.
+- 32 MB flash leaves room for large firmware/filesystem configurations.
+- WLED includes a dedicated Waveshare HUB75 environment; the current iDotMatrix development target is WLED 17.0.0-devV5.
+- AudioReactive is present in the upstream Waveshare build and can be tested without creating a separate board profile.
+- The board is the planned platform for later 128x64 and 128x128/multi-panel experiments, after the first 64x64 iDotMatrix gate passes.
+
+### Qualification state
+
+The **board + WLED + 64x64 panel** baseline is validated. The iDotMatrix 0.9.4 line has passed BLE, native media, persistence, Matrix Auto Rotation and AudioReactive coexistence. Dev.8 completed the PSRAM staging/telemetry soak (266/266, zero fallback) and dev.9 passed the source-stage refactor smoke (22/22, zero fallback). Dev.10 adds the bounded persistent Carousel-source cache and still requires its reuse/invalidation smoke; 16x16/32x32 scaling also remains pending.
+
+---
+
 ## Adafruit MatrixPortal S3
 
 ![Adafruit MatrixPortal S3](images/adafruit-matrixportal-s3.jpg)
 
 > **Project status:** Qualified controller / primary 0.9.x platform
 
-The **Adafruit MatrixPortal S3** is a plug-and-play ESP32-S3 controller designed specifically for HUB75 RGB LED matrices. It connects directly to compatible HUB75 panels and includes the matrix interface and level-shifting hardware on the board.
+The **Adafruit MatrixPortal S3** is a plug-and-play ESP32-S3 controller designed specifically for HUB75 RGB LED matrices. It connects directly to compatible HUB75 panels and includes the matrix interface and level-shifting hardware on the board. The board provides 8 MB flash and 2 MiB PSRAM. Dev.14 qualified conservative transient GIF source staging on this target (256 KiB maximum, 1 MiB reserve). Dev.15 qualified a 384 KiB persistent durable-Carousel source cache with 256 KiB per-entry / 8-entry limits; dev.16 qualified the existing one-item / 250 ms look-ahead with those limits unchanged.
 
 ### Main characteristics
 

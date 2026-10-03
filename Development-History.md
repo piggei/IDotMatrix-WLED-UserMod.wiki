@@ -1,9 +1,166 @@
-## 0.9.3 — stable external buzzer integration
+## 0.9.4-rc.1
 
-- Promoted hardware-qualified `0.9.3-rc.1` directly to stable 0.9.3 with no functional runtime changes beyond the build identifier.
-- Final hardware validation covered provider-present/provider-absent builds, BLE connect/disconnect, Countdown, Alarm repeat/stop, Program/Schedule, reboot/persistence and negative sound-policy checks.
-- Final ESP32-C3 soak validation exercised Carousel/GIF activity, animations, Alarm and Program operations without progressive heap degradation.
-- Qualified WLED Buzzer Usermod release 0.1.0 / build final as the external sound provider.
+- Promotes the hardware-qualified dev.16 runtime to the first 0.9.4 release candidate without a new functional feature.
+- Consolidates Waveshare and MatrixPortal qualification evidence.
+- Cleans stale current-version and pending-gate documentation.
+- Freezes features; progressive Carousel/Preset item pipelining is deferred.
+
+## 0.9.4-dev.16
+
+- MatrixPortal dev.15 persistent source cache qualified on hardware: seven sources / 249,267 bytes resident, 25 hits, seven normal stages, zero fallback and zero eviction.
+- Enables the existing one-item / 250 ms Carousel GIF look-ahead on MatrixPortal.
+- Leaves the 256 KiB stage max, 1 MiB reserve, 384 KiB cache, 256 KiB entry limit and 8-entry metadata capacity unchanged.
+- Waveshare policy and BLE/Carousel protocol semantics remain unchanged.
+
+## 0.9.4-dev.15
+
+- Keeps the MatrixPortal dev.14 transient stage policy unchanged at 256 KiB maximum / 1 MiB reserve.
+- Enables bounded persistent PSRAM source reuse for durable Carousel GIFs: 384 KiB total, 256 KiB per entry, 8 metadata entries, existing LRU replacement.
+- Adds an explicit Carousel look-ahead compile-time gate. MatrixPortal dev.15 sets it off so the persistent cache is qualified independently; Waveshare behavior remains unchanged.
+- Records the dev.14 physical pass: 19/19 stage successes, zero fallback, 173,821-byte maximum active source, valid PSRAM invariants and recovered current largest block.
+
+## 0.9.4-dev.14
+
+- Adds MatrixPortal-specific transient whole-file GIF source staging after a physical 2 MiB PSRAM baseline was collected under native 64x64 Carousel/GIF load.
+- MatrixPortal policy: 256 KiB stage maximum and 1 MiB reserve before allocation.
+- Persistent MatrixPortal source cache and one-item look-ahead remain disabled.
+- Reuses the qualified `IDotMatrixGifSourceStage` implementation and unchanged LittleFS fallback.
+- Leaves Waveshare stage/cache/prefetch limits unchanged.
+
+## 0.9.4-dev.13
+
+- Pre-release cleanup only; qualified runtime/media behavior unchanged.
+- Added `IDOT_LOW_MEMORY_RESCALE` as an independent build capability. Waveshare and MatrixPortal S3 HUB75 profiles disable it, hide the obsolete Rescale setting and force stale values off.
+- Legacy larger classic profiles retain the RAM-saving storage mode and label it `Low-memory canvas downscale:`.
+- Recorded dev.12 telemetry PASS and Waveshare 16x16 -> 64x64 plus 32x32 -> 64x64 automatic-scaling PASS with Rescale disabled.
+
+## 0.9.4-dev.12
+
+- Consolidates the hardware-qualified dev.11 one-item GIF look-ahead path.
+- Records dev.11 hardware evidence: 12/12 successful prefetch copies, 19 already-cached look-aheads, 9/9 normal stages, zero fallback/fail, full 21-store/21-invalidation cache release, recovery of the current largest PSRAM block to 14,155,776 bytes and no visible delay.
+- Fixes `gifStage peak` semantics when a persistent/prefetched source becomes active, restoring `gifStage peak >= gifStage bytes` without changing stage/cache/prefetch counters.
+- Keeps Waveshare cache/stage/prefetch policy unchanged and leaves those defaults disabled on MatrixPortal until a separate 2 MiB-PSRAM measurement baseline is collected.
+- No BLE protocol, AnimatedGIF frame timing, Carousel order/dwell, renderer, automation or external-buzzer behavior change.
+
+## 0.9.4-dev.11
+
+- Starts from the physically qualified dev.10 persistent source-reuse baseline: seven resident GIF sources / 249267 bytes, 119 hits, 7 misses/stores, only 7 playback stages, zero fallback/eviction and no PSRAM/largest-block drift across the final 593-second observation window.
+- Adds one-item Carousel GIF look-ahead on the Waveshare direct-AnimatedGIF path.
+- Arms look-ahead only after the current item becomes visible, waits 250 ms and considers only the immediately following playable Carousel slot.
+- Adds non-owning `IDotMatrixGifSourceStage::prefetch()` so a future durable GIF can enter the existing PSRAM cache without releasing or replacing the active decoder source.
+- Keeps dev.10 limits unchanged: 1 MiB persistent cache, 512 KiB per source, 12 metadata entries, LRU, 4 MiB reserve, 2 MiB normal stage maximum.
+- Adds `gifPrefetch=attempts:<n> ok:<n> cached:<n> fail:<n> bytes:<n>` diagnostics. Prefetch work does not inflate playback `gifStage` counters.
+- Keeps normal dev.10 playback staging/reuse/filesystem fallback authoritative when prefetch cannot complete.
+- No BLE protocol, Carousel order/dwell, AnimatedGIF frame timing, rendering, automation or external-buzzer semantic change.
+
+## 0.9.4-dev.10
+
+- Real-device source-reuse gate PASS: seven-GIF Carousel stabilized at 7 resident sources / 249267 bytes, 119 hits, 7 misses/stores, only 7 playback stages, zero fallback/eviction, and the final 593-second window added 117 hits with no PSRAM/largest-block drift.
+- Starts from the real-device-qualified dev.9 source-stage refactor (22/22 successful source stages, zero fallback in the reported smoke).
+- Adds bounded Waveshare-only persistent PSRAM reuse for durable Carousel GIF sources.
+- Uses a 1 MiB resident-byte budget, 512 KiB per-entry admission ceiling, 12-entry metadata capacity and LRU eviction.
+- Keeps the 2 MiB transient stage maximum, 4 MiB pre-allocation reserve and automatic LittleFS fallback unchanged.
+- Leaves app-upload/transient `/idot_play.gif` on one-play staging.
+- Clears/invalidate resident sources when Carousel files are reset, reconfigured or replaced; active invalidated entries retire after decoder close.
+- Makes resident cache state expendable under PSRAM pressure before allowing the normal stage path to fail.
+- Adds `gifSourceCache=...` telemetry; a cache hit avoids a whole-file copy and therefore does not increment `gifStage attempts/ok`.
+- Does not change BLE protocol, decoder/frame timing, Carousel order/dwell, rendering/scaling, automation or external-buzzer semantics.
+
+## 0.9.4-dev.9
+
+- Starts from the hardware-qualified dev.8 PSRAM staging/telemetry baseline: reported ~22 minute Carousel/GIF soak, 266/266 successful stages, zero fallback, telemetry invariants PASS and no persistent largest-block loss observed.
+- Refactors whole-file GIF PSRAM staging ownership into `IDotMatrixGifSourceStage`.
+- Keeps the 2 MiB maximum, 4 MiB pre-allocation reserve, 4096-byte copy chunks with scheduler yields and automatic LittleFS fallback unchanged.
+- Keeps `gifStage=...`, AnimatedGIF callbacks and release timing unchanged.
+- Adds no persistent source reuse, prefetch, decoded-frame cache change, protocol change or Carousel behavior change.
+- Requires a short real-device Carousel/GIF regression smoke before the next PSRAM reuse experiment.
+
+## 0.9.4-dev.8
+
+- Corrected PSRAM low-water telemetry self-consistency in `/json/info`.
+- Current `free` and `largest` samples are folded into their low-water marks before `peakUsed` is derived.
+- GIF PSRAM staging remains unchanged from dev.7.
+
+## 0.9.4-dev.7
+
+- Added Waveshare-only whole-file GIF source staging in PSRAM for direct AnimatedGIF playback.
+- Added 2 MiB per-GIF and 4 MiB free-PSRAM safety guards with automatic LittleFS fallback.
+- Added `gifStage=...` runtime telemetry for bytes, peak, attempts, successes and fallbacks.
+- Kept decoded-frame caching, Carousel preloading, protocol, BLE, rendering, automation and buzzer behavior unchanged.
+
+## 0.9.4-dev.6
+
+- Adds measurement-only PSRAM low-water telemetry to `/json/info`: total/free/minFree/peakUsed/largest/minLargest.
+- Adds GIF-cache state and counters (`bytes`, `frameBytes`, `frames`, `builds`, `reuse`, `waits`, `lowHeapMin`).
+- Does not change allocator/cache policy or any protocol, BLE, rendering, automation, settings or buzzer behavior.
+- Establishes the baseline for the remaining media/audio soak before PSRAM staging, GIF prefetch or Carousel preloading is attempted.
+
+## 0.9.4-dev.5
+
+- Removed the temporary dev.4 Waveshare I2C audio probe after hardware confirmed `ES8311 @ 0x18` and `ES7210 @ 0x40`.
+- Confirmed onboard-microphone AudioReactive with I2S `SD 39`, `WS 38`, `SCK 43`, `MCLK 12`; UDP Sound Sync receive mode must be disabled for local processing.
+- Recorded hardware PASS for native 64x64, BLE reconnect, TEXT, static image, GIF, Carousel, reboot/persistence, Alarm/Program and Matrix Auto Rotation coexistence.
+- Left 16x16/32x32 logical scaling and a sustained media/audio soak as the remaining Waveshare qualification items.
+- Deferred larger physical layouts until matching hardware is available; next planned work is measurement-only PSRAM/cache telemetry.
+
+## 0.9.4-dev.4 — AudioReactive debug build fix
+
+- Kept the one-shot Waveshare I2C audio diagnostic introduced in dev.3.
+- Removed the temporary AudioReactive `SR_DEBUG` compile flag after the pinned fork failed to compile its legacy debug macros on the WLED 17.0.0-devV5 ESP32-S3 USB-CDC build.
+- No protocol, renderer, BLE, media, automation, settings-layout or buzzer behavior changes.
+
+## 0.9.4-dev.2 — WLED 17 / Waveshare build-profile migration
+
+- Switched the Waveshare iDotMatrix development target to WLED 17.0.0-devV5.
+- Standardized the local environment name as `waveshare`, matching the short alias used in the project-wide PlatformIO override.
+- Fixed the first build blocker: the upstream Waveshare `SHTC3_v2` entry uses a GitHub `/commit/` page URL that PlatformIO cannot clone.
+- Repeated the upstream Waveshare custom-usermod list locally, preserving Internal Temperature and the pinned AudioReactive Usermod while expressing the same SHTC3_v2 commit as a cloneable Git URL.
+- Updated Waveshare diagnostics to report the WLED 17.0.0-devV5 development baseline.
+- No protocol, BLE, media, rendering, automation, settings-layout or external-buzzer behavior change from stable 0.9.3.
+
+## 0.9.4-dev.1 — Waveshare ESP32-S3-RGB-Matrix qualification line
+
+- Opened release 0.9.4 from stable 0.9.3.
+- Added dedicated `overrides/waveshare-s3-hub75.ini` extending WLED v16.0.1's official `waveshare_esp32s3_32MB_hub75` environment.
+- Preserves upstream 32 MB partition/OTA policy, HUB75 pinout/backend, 16 MB PSRAM configuration, ES8311/SD definitions and board-specific Usermods including AudioReactive.
+- Added target-specific compile-time validation and `/json/info` diagnostics.
+- Removed the old Waveshare recipe from `hub75-legacy.ini`.
+- Physical WLED-only baseline with one 64x64 HUB75 Half-Scan panel: PASS. iDotMatrix dev.1 qualification: pending.
+- No intentional protocol or feature behavior change from stable 0.9.3.
+
+## 0.9.3
+
+- Promoted the hardware-qualified 0.9.3-rc.5 candidate to stable 0.9.3.
+- Final promotion changes only the build identifier and stable documentation; runtime behavior is unchanged.
+- Final settings layout uses `Screen Type:`, groups Rescale with Screen Type, and starts `Device Name: IDM-` as the next logical section.
+
+## 0.9.3-rc.5
+
+- Presentation-only follow-up to RC4.
+- Renamed the visible settings label from `DeviceName:` to `Device Name:` while preserving the fixed `IDM-` prefix before the editable suffix.
+- Moved the extra vertical spacing to after the Rescale row, keeping Screen Type + Rescale visually grouped and separating Device Name below them.
+- No protocol, BLE, media, rendering, automation or external-buzzer behavior changes.
+
+## 0.9.3-rc.4
+
+- Presentation-only follow-up to RC3.
+- Renamed the visible settings label to `Screen Type:`.
+- Moved `Scale the logical profile to the selected WLED 2D segment:` directly below the Screen Type reboot/reconnection note.
+- Preserved the RC3 `DeviceName: IDM-` presentation.
+- No protocol, BLE, media, rendering, automation or external-buzzer behavior changes.
+
+## 0.9.3-rc.3
+
+- Presentation-only follow-up to RC2.
+- Corrected the DeviceName settings row to `DeviceName: IDM-`: `IDM-` is the fixed prefix and the input contains only the editable suffix.
+- No protocol, BLE, media, rendering, automation or external-buzzer behavior changes.
+
+## 0.9.3-rc.2 — Usermod Settings label correction
+
+- Presentation-only follow-up to the hardware-qualified 0.9.3-rc.1 runtime.
+- Removed duplicated internal configuration-key prefixes from the iDotMatrix Usermod Settings page.
+- WLED's original generated text nodes are now relabeled directly; `addInfo()` is reserved for explanatory notes.
+- No protocol, BLE, renderer, media, automation or external-buzzer runtime behavior changed.
 
 ## 0.9.3-rc.1 — external buzzer integration release candidate
 
@@ -13,7 +170,7 @@
 - Qualified BLE connect/disconnect, natural Countdown, Alarm and Program/Schedule sound routing.
 - Updated the recommended external provider to WLED Buzzer Usermod 0.1.0-rc.7, including the 550 ms repeat-only `triple_beep` gap used by Alarm.
 
-## 0.10.0-dev.2 — optional bridge hardening
+## 0.10.0-dev.3 — optional bridge hardening
 
 - First dev.1 hardware pass confirmed connection, Countdown, Alarm and Program/Schedule through the external Buzzer Usermod.
 - Alarm now uses looping `triple_beep` instead of the siren-like `alarm` sound.
@@ -106,13 +263,13 @@
 
 ## 0.9.2-dev.3 — buzzer settings UI cleanup
 
-- Keeps the 0.9.2-dev.2 passive-buzzer backend unchanged.
+- Keeps the 0.9.2-dev.3 passive-buzzer backend unchanged.
 - Adds a dedicated **Buzzer** section heading.
 - Orders controls as **Buzzer Pin -> Buzzer Type -> type-specific polarity -> Test buzzer**.
 - Shows only the polarity option relevant to the selected buzzer type.
 - Removes the redundant **Buzzer test** subheading.
 
-## 0.9.2-dev.2 — passive buzzer and Clock presentation persistence
+## 0.9.2-dev.3 — passive buzzer and Clock presentation persistence
 
 - Adds Active/Passive buzzer selection to the Usermod settings.
 - Adds High/Low trigger selection for passive buzzer modules.

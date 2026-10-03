@@ -1,6 +1,19 @@
-**iDotMatrix WLED Usermod 0.9.3 — stable**
+**iDotMatrix WLED Usermod 0.9.4-rc.1 — release candidate**
 
 - [[Home]]
+- [[Release 0.9.4-rc.1]]
+- [[Release 0.9.4-dev.16]]
+- [[Release 0.9.4-dev.15]]
+- [[Release 0.9.4-dev.14]]
+- [[Release 0.9.4-dev.13]]
+- [[Release 0.9.4-dev.12]]
+- [[Release 0.9.4-dev.11]]
+- [[Release 0.9.4-dev.10]]
+- [[Release 0.9.4-dev.9]]
+- [[Release 0.9.4-dev.8]]
+- [[Release 0.9.4-dev.7]]
+- [[Release 0.9.4-dev.6]]
+- [[Release 0.9.4-dev.5]]
 - [[Release 0.9.3]]
 - [[Release 0.9.2]]
 - [[Release 0.9.1]]
@@ -26,3 +39,5 @@
   - [[Testing and Qualification]]
   - [[Troubleshooting]]
   - [[Development History]]
+
+[0.9.4-rc.1](Release-0.9.4-rc.1) | [0.9.4-dev.16](Release-0.9.4-dev.16) | [0.9.4-dev.15](Release-0.9.4-dev.15) | [0.9.4-dev.14](Release-0.9.4-dev.14)

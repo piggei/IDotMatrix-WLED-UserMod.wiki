@@ -27,6 +27,8 @@ Examples on a 64x64 physical panel:
 - logical 32x32 -> 2x upscale;
 - logical 16x16 -> 4x upscale.
 
+On dedicated Waveshare and MatrixPortal S3 HUB75 profiles, this output scaling is automatic and the historical low-memory **Rescale** checkbox is hidden/forced off. That legacy setting is retained only on selected classic low-memory profiles where storing a large logical source directly at a smaller physical canvas materially reduces RAM use.
+
 The physical 32x32 path is not yet a release qualification blocker; logical 32x32 behavior has been exercised through the 64x64 hardware/scaler.
 
 ## Renderer-specific layouts

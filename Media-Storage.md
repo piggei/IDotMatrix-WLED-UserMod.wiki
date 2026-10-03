@@ -9,7 +9,17 @@ Carousel / Device Assets is persistent:
 - survives BLE disconnect;
 - can resume at boot when the `iDotMatrix` effect is selected as the WLED boot content;
 - replacement uses transactional/rollback behavior;
-- frame caches may be retained for unchanged GIF content on low-memory backends.
+- frame caches may be retained for unchanged GIF content on low-memory backends;
+- on the Waveshare direct-decoder path, dev.10 can retain compressed stored-GIF source images in a bounded PSRAM reuse cache (1 MiB total, 512 KiB per source, 12 metadata entries, LRU), and dev.11 can warm the immediately following playable GIF into that same cache; dev.12 leaves that behavior unchanged and fixes only the active-source `gifStage peak` diagnostic.
+- on MatrixPortal S3, dev.14 qualified transient whole-file source staging (256 KiB maximum, 1 MiB reserve); dev.15 qualified a 384 KiB persistent cache for durable Carousel sources with a 256 KiB per-entry limit and 8 metadata entries; dev.16 qualified the existing one-item / 250 ms look-ahead with those limits unchanged.
+
+### Waveshare PSRAM source reuse
+
+The dev.10 source cache is not a second media store and does not replace LittleFS. Carousel files remain authoritative on disk. The first eligible play stages the source to PSRAM; the same allocation may then remain resident for later Carousel visits. Full Carousel reset/reconfiguration clears the resident cache, and a successful slot replacement invalidates that slot even when the new file has the same size. App-upload/transient GIFs are not retained across playback boundaries.
+
+Dev.11 adds one-item look-ahead only. After the current Carousel item is visible, the player waits 250 ms and considers the immediately following playable item. If that item is a GIF, its source may be copied into the existing persistent source cache before the transition. The active AnimatedGIF source remains untouched, the whole bank is never scanned/preloaded, and a failed look-ahead has no playback side effect.
+
+Cache reuse is observable in `/json/info` through `gifSourceCache=...`; a hit avoids a whole-file LittleFS copy and therefore does not increment `gifStage attempts`.
 
 ## Preset / Default
 

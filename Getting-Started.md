@@ -1,21 +1,21 @@
-This page describes the primary **0.9.2 MatrixPortal S3 / HUB75 64x64** installation path. Use the released 0.9.2 source package or `v0.9.2` tag and avoid mixing it with old development overrides.
+This page describes the **0.9.4-rc.1 native-S3 qualification path**: the already-qualified Waveshare ESP32-S3-RGB-Matrix media policy plus the MatrixPortal one-item look-ahead gate after dev.15 persistent source caching passed on hardware. Stable 0.9.3 remains the production baseline; dev.8 is the qualified PSRAM staging/telemetry baseline, dev.9 is the qualified source-stage refactor baseline, and dev.10 is the qualified persistent source-reuse baseline, dev.11 is the qualified one-item look-ahead baseline, and dev.12 is the qualified peak-telemetry consolidation baseline.
 
 ## Reference hardware
 
-- Adafruit MatrixPortal ESP32-S3
-- 64x64 HUB75 RGB panel
-- 8 MB flash / 2 MB PSRAM class configuration used by the project
-- stable power supply appropriate for the panel
+- Waveshare ESP32-S3-RGB-Matrix / ESP32-S3-N32R16
+- one 64x64 HUB75 RGB panel
+- 32 MB flash / 16 MB PSRAM
+- stable 5 V panel power supply sized for the panel
 
-## Qualified WLED baseline
+## WLED baseline
 
 ```text
 WLED version: 17.0.0-devV5
-Commit: 06ae26db67107cb3f6a3d107a92340035991a063
-Environment: adafruit_matrixportal_esp32s3_idotmatrix_64x64
+Base environment: waveshare_esp32s3_32MB_hub75
+iDotMatrix environment: waveshare
 ```
 
-Later WLED revisions may work, but project qualification applies to the exact commit above unless a newer baseline is explicitly documented.
+The board/panel baseline was physically verified with the official WLED 16.0.1 Waveshare binary before iDotMatrix was added. The current iDotMatrix build target is WLED 17.0.0-devV5.
 
 ## Repository layout
 
@@ -23,38 +23,59 @@ Place the repositories next to each other:
 
 ```text
 ~/repo/
-├── wled_17_dev/
+├── WLED/
 └── wled-usermod-idotmatrix/
 ```
 
-The relative layout matters because the supplied PlatformIO profiles reference the Usermod repository and partition CSV files by relative path.
+## Build Waveshare 64x64 qualification firmware
 
-## Build MatrixPortal S3 / HUB75 64x64
-
-From the WLED repository:
+From the WLED 17.0.0-devV5 source tree, merge the `[env:waveshare]` section from `overrides/waveshare-s3-hub75.ini` into your project-wide `platformio_override.ini`. If Waveshare is the only local target, the supplied file may also be used as the complete override. Then build with:
 
 ```bash
-cp ../wled-usermod-idotmatrix/overrides/matrixportal-s3-hub75.ini platformio_override.ini
-pio run -e adafruit_matrixportal_esp32s3_idotmatrix_64x64 -t clean
-pio run -e adafruit_matrixportal_esp32s3_idotmatrix_64x64
+pio run -e waveshare -t clean
+pio run -e waveshare
 ```
 
-The MatrixPortal profile intentionally retains the upstream WLED partition and OTA policy from the qualified WLED baseline.
+The profile inherits the upstream Waveshare partition table, OTA policy, HUB75 pinout/backend and PSRAM setup. It locally reproduces the Waveshare custom-usermod list only to replace the non-cloneable SHTC3_v2 `/commit/` URL with the equivalent pinned Git URL.
 
 ## First WLED configuration
 
-Configure the HUB75 matrix through normal WLED settings. WLED owns physical panel dimensions, output backend, pinout, 2D mapping, rotation/mirroring policy, Wi-Fi, NTP, timezone and network/API integrations. The Usermod owns only the iDotMatrix compatibility layer and logical content.
+For the verified single-panel baseline:
+
+```text
+LED output: HUB75 (Half Scan)
+Panel: 64 x 64
+No. of Panels: 1
+rows x cols: 1 x 1
+```
+
+Also configure WLED's **2D Matrix** geometry as 64x64. A 16x16 value there can make only the first four groups of rows appear active even though the HUB75 output itself is correctly configured.
 
 ## Verify the Usermod
 
-After boot, `/json/info` should report:
+After boot, `/json/info` should include iDotMatrix lines equivalent to:
 
 ```text
-release=0.9.3
-build=0.9.3
+release=0.9.4
+build=0.9.4-rc.1
+framework=WLED IDF5/HUB75
+target=Waveshare-ESP32-S3-RGB-Matrix
+wledRelease=17.0.0-devV5
+wledBase=devV5
 ```
 
-Then verify BLE advertising, app connection, Device Info screen type, the `iDotMatrix` WLED effect, brightness/power, and at least one image/GIF and TEXT object.
+Then verify BLE advertising and original-app connection, Clock, TEXT, static image, GIF, Carousel, native 64x64, reboot/persistence and AudioReactive coexistence. Dev.12 telemetry and the 16x16/32x32 -> 64x64 scaling gates are already hardware-qualified. For dev.13, verify only that the Waveshare settings page no longer exposes Rescale and that 16x16, 32x32 and 64x64 still fill the physical 64x64 matrix automatically.
+
+## Stable MatrixPortal reference
+
+The previously qualified MatrixPortal profile remains available unchanged:
+
+```text
+overrides/matrixportal-s3-hub75.ini
+adafruit_matrixportal_esp32s3_idotmatrix_64x64
+WLED 17.0.0-devV5
+06ae26db67107cb3f6a3d107a92340035991a063
+```
 
 ## ESP32-C3 SuperMini / WS2812B 16x16
 
@@ -103,7 +124,7 @@ partitions/  custom partition tables
 
 See [[Build Profiles]] for all supplied environments and partition policies.
 
-## Optional sound support in 0.9.3
+## Optional sound support in 0.9.3 and later
 
 To enable iDotMatrix sounds, place the standalone Buzzer repository beside the iDotMatrix repository and add it to WLED `custom_usermods`:
 
@@ -120,3 +141,7 @@ custom_usermods =
 ```
 
 If the Buzzer Usermod is omitted, iDotMatrix remains functional but the Buzzer Enable control is disabled and no sound is produced.
+
+## Waveshare onboard microphone
+
+For the Waveshare ESP32-S3-RGB-Matrix AudioReactive profile, use `SD 39`, `WS 38`, `SCK 43`, `MCLK 12`. Disable **UDP Sound Sync receive mode** when local microphone processing is required; with UDP receive enabled, AudioReactive intentionally suspends the local processing path.

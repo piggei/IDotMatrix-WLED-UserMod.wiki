@@ -178,7 +178,7 @@ The normal Bulk header is 16 bytes. Major types:
 
 Generic Bulk status is `0x01` while incomplete and `0x03` at terminal completion. TEXT can reach **16654 bytes**, sufficient for 64 complete 32x64 glyph records.
 
-## External buzzer service — 0.9.3
+## External buzzer service — 0.9.3 and later
 
 The BLE wire protocol is unchanged. Alarm and Program/Schedule continue to use the same protocol buzzer/sound flags, but iDotMatrix no longer owns electrical buzzer configuration. When the standalone WLED Buzzer Usermod is compiled and ready, iDotMatrix translates sound events into requests through the optional weak-link Buzzer service bridge. GPIO, Active/Passive type, polarity, LEDC and timing belong exclusively to the external Usermod.
 
@@ -236,4 +236,4 @@ LEVEL and FFT packet formats are unchanged whether renderer values come from pho
 
 ## External buzzer service mapping
 
-The BLE wire protocol does not change in 0.9.3. Alarm buzzer fields and Program/Schedule sound flags retain their existing meanings. The implementation change is local: iDotMatrix translates those events to weak-link Buzzer service calls when the standalone WLED Buzzer Usermod is compiled and enabled. No GPIO, polarity or tone-generation fields are added to the BLE protocol.
+The BLE wire protocol did not change when the external buzzer service was introduced in 0.9.3 and remains unchanged in 0.9.4-rc.1. Alarm buzzer fields and Program/Schedule sound flags retain their existing meanings. The implementation change is local: iDotMatrix translates those events to weak-link Buzzer service calls when the standalone WLED Buzzer Usermod is compiled and enabled. No GPIO, polarity or tone-generation fields are added to the BLE protocol.

@@ -2,7 +2,7 @@ The official application sends glyph bitmaps; the Usermod does not substitute a 
 
 ## Supported logical font sizes
 
-The released 0.9.2 renderer supports the captured 16, 32 and 64-pixel font families appropriate to the selected logical matrix profile.
+The 0.9.x renderer supports the captured 16, 32 and 64-pixel font families appropriate to the selected logical matrix profile.
 
 ### Availability by logical profile
 

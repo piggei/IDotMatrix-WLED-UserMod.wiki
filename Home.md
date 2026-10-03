@@ -1,31 +1,56 @@
-Welcome to the documentation for **iDotMatrix WLED Usermod 0.9.3**, the current stable release.
+Welcome to the documentation for the **iDotMatrix WLED Usermod 0.9.4 release-candidate line**.
 
 ```text
-release=0.9.3
-build=0.9.3
+release=0.9.4
+build=0.9.4-rc.1
+stable=0.9.3
+status=release candidate
 ```
 
-0.9.3 promotes the hardware-tested external-buzzer integration from the stable 0.9.2 baseline. The major change is the removal of all internal buzzer hardware and timing code. Sound is now delegated to the optional standalone **WLED Buzzer Usermod** through the optional weak-link service bridge exported by WLED Buzzer Usermod release 0.1.0 / build final.
 
-The iDotMatrix settings page now contains only **Buzzer → Enable** plus the orange note **Requires the WLED Buzzer Usermod.** If the external Usermod is not compiled into the same WLED firmware, the Enable control is disabled and the rest of iDotMatrix continues without sound.
+Current Waveshare qualification status: native 64x64, BLE reconnect, TEXT, static image, GIF, Carousel, reboot/persistence, Alarm/Program, Matrix Auto Rotation and onboard-microphone AudioReactive are hardware-verified. Dev.8 completed the PSRAM telemetry/staging soak with **266/266 successful stages, zero fallback**; dev.9 passed the source-stage refactor smoke with **22/22 successful stages, zero fallback**; dev.10 qualified persistent source reuse with **7 resident GIFs / 249267 bytes, 119 hits, 7 misses, 7 stores, 0 fallback and 0 eviction**; dev.11 then qualified one-item look-ahead with **12/12 successful prefetch copies, 19 already-cached look-aheads, 9/9 normal stages, zero fallback/fail and full cache-memory recovery after invalidation**, with no visible delay reported. For local microphone input, disable **UDP Sound Sync receive mode**; otherwise AudioReactive reports UDP receive and suspends local processing. Dev.12 telemetry and both 16x16 -> 64x64 and 32x32 -> 64x64 automatic-scaling checks are now hardware-qualified.
 
-The project still implements an iDotMatrix-compatible BLE layer on top of WLED. WLED remains responsible for physical LED output, 2D matrix mapping, networking, APIs, presets, playlists and native effects.
+0.9.4-rc.1 promotes the hardware-qualified dev.16 runtime without a new functional change. MatrixPortal staging, persistent caching, one-item / 250 ms look-ahead, LRU eviction and invalidation have passed physical testing with zero GIF fallback and zero prefetch failure. Waveshare remains on its separately qualified larger-memory policy.
 
-0.9.2 remains the previous stable baseline. The final 0.9.3 runtime is promoted directly from hardware-qualified 0.9.3-rc.1 without functional changes beyond the build identifier.
+Before adding iDotMatrix, the physical board was verified with the official WLED 16.0.1 `ESP32-S3_Waveshare_HUB75` firmware and one 64x64 HUB75 panel configured as **HUB75 (Half Scan), 64x64, one panel, 1x1**. The complete panel works correctly. `/json/info` reports 4096 LEDs, 32 MB flash, 16 MB PSRAM and AudioReactive.
+
+The dedicated iDotMatrix build profile is:
+
+```text
+override    = overrides/waveshare-s3-hub75.ini
+environment = waveshare
+WLED        = 17.0.0-devV5
+```
+
+The board/panel/WLED baseline and dev.8-dev.12 Waveshare PSRAM/media gates are physically validated. Waveshare 16x16, 32x32 and 64x64 logical profiles are validated on the physical 64x64 panel through automatic output scaling. Dev.13 removed the obsolete low-memory Rescale control from native S3 profiles. Dev.14 qualified MatrixPortal transient staging; dev.15 qualified MatrixPortal persistent source reuse; dev.16 qualified the existing one-item / 250 ms look-ahead with all MatrixPortal memory limits unchanged. Waveshare behavior remains unchanged.
+
+Stable 0.9.3 remains the current production release. It delegates optional sound to the standalone WLED Buzzer Usermod and contains no internal buzzer hardware/timing backend.
 
 ## Start here
 
-- [[Release 0.9.3]] — current stable release: optional external Buzzer service, BLE connect/disconnect sounds, Countdown, Alarm and Program/Schedule routing.
+- [[Release 0.9.4-rc.1]] — current 0.9.4 release candidate.
+- [[Release 0.9.4-dev.15]] — MatrixPortal persistent-source-cache qualification build.
+- [[Release 0.9.4-dev.14]] — MatrixPortal transient-staging qualification build.
+- [[Release 0.9.4-dev.13]] — native-S3 Rescale cleanup build.
+- [[Release 0.9.4-dev.12]] — telemetry-consolidation build.
+- [[Release 0.9.4-dev.11]] — qualified one-item Carousel GIF look-ahead build.
+- [[Release 0.9.4-dev.10]] — qualified persistent GIF source-reuse build.
+- [[Release 0.9.4-dev.9]] — qualified GIF source-stage refactor build.
+- [[Release 0.9.4-dev.8]] — qualified PSRAM telemetry-correction build.
+- [[Release 0.9.4-dev.7]] — first Waveshare whole-file GIF PSRAM staging build and first real-device staging evidence.
+- [[Release 0.9.4-dev.6]] — measurement-only PSRAM/cache baseline.
+- [[Release 0.9.4-dev.5]] — Waveshare qualification cleanup build.
+- [[Release 0.9.3]] — current stable release.
 - [[Release 0.9.2]] — previous stable release summary and qualification evidence.
-- [[Release 0.9.1]] — previous stable maintenance release.
+- [[Release 0.9.1]] — earlier stable maintenance release.
 - [[Release 0.9.0]] — earlier stable release.
-- [[Getting Started]] — install and build the current stable release.
+- [[Getting Started]] — build the Waveshare qualification profile or a stable qualified target.
 - [[Supported Hardware]] — hardware catalog overview and support-state definitions.
 - [[Controller Boards]] — controller-board specifications and project notes.
 - [[LED Matrices]] — matrix/panel catalog independent of controller choice.
 - [[Peripherals]] — buzzer, RTC, audio and interface hardware.
 - [[Tested Combinations]] — complete board + matrix combinations actually exercised.
-- [[Hardware Compatibility Report]] — tell us what hardware you tested, including failures.
+- [[Hardware Compatibility Report]] — report successful or unsuccessful hardware tests.
 - [[Display and Resolution Model]] — logical 16/32/64 profiles and physical scaling.
 - [[BLE Protocol Overview]] — transport, framing and multipart layering.
 - [[Protocol Reference]] — implemented commands, Graffiti transport and media transactions.
@@ -36,16 +61,16 @@ The project still implements an iDotMatrix-compatible BLE layer on top of WLED. 
 - [[Build Profiles]] — PlatformIO environments, partitions and WLED baselines.
 - [[Testing and Qualification]] — validation methodology and current status.
 - [[Troubleshooting]] — common build, BLE, media and display problems.
-- [[Development History]] — major milestones from 0.8.x through the current stable 0.9.3 line.
+- [[Development History]] — major milestones through the current 0.9.4 development line.
 
 ## Release identification
 
 The project uses two version values:
 
-- **release**: the public release line, currently `0.9.3`;
-- **build**: the exact internal working identifier, currently `0.9.3`.
+- **release**: the public release line, currently `0.9.4`;
+- **build**: the exact internal working identifier, currently `0.9.4-rc.1`.
 
-The previous stable release is `0.9.2`.
+The current stable release is `0.9.3`.
 
 ## Scope
 

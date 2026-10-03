@@ -6,46 +6,54 @@ Build profiles combine two independent choices:
 Current development identification:
 
 ```text
-release=0.9.3
-build=0.9.3
+release=0.9.4
+build=0.9.4-rc.1
 ```
 
-0.9.2 remains the previous qualified baseline.
+Stable 0.9.3 remains the current qualified production baseline.
 
 PlatformIO templates live under `overrides/`; custom partition tables live under `partitions/`.
 
-## Optional WLED Buzzer Usermod 0.1.0 / rc.7
+## Waveshare ESP32-S3-RGB-Matrix — primary 0.9.4 qualification / PSRAM-optimization profile
 
-Sound support in 0.9.3 is an optional second out-of-tree Usermod. Add both repositories to `custom_usermods` when sound is required:
-
-```ini
-custom_usermods =
-  symlink://../wled-usermod-buzzer
-  symlink://../wled-usermod-idotmatrix
+```text
+Override: overrides/waveshare-s3-hub75.ini
+Environment: waveshare
+Base WLED: 17.0.0-devV5
+Base environment: env:waveshare_esp32s3_32MB_hub75
+Logical profiles: 16x16, 32x32, 64x64
+Legacy low-memory Rescale: hidden/forced off; physical output scaling is automatic.
+Physical output: WLED native HUB75
+Board: Waveshare ESP32-S3-RGB-Matrix / ESP32-S3-N32R16
+Flash / PSRAM: 32 MB / 16 MB
 ```
 
-The supplied iDotMatrix profiles do not force this dependency. Dev.2 uses weak bridge symbols rather than including the external service header, so without the Buzzer Usermod the firmware still builds and the iDotMatrix Buzzer Enable control is disabled.
+This profile extends the **WLED 17.0.0-devV5 Waveshare environment** instead of copying its board definition. It inherits the upstream HUB75 pinout/backend, PSRAM configuration, 32 MB partition table, OTA policy, ES8311 audio pins and SD-card flags.
 
+The upstream devV5 Waveshare environment currently declares `SHTC3_v2` with a GitHub `/commit/` page URL. PlatformIO cannot clone that URL, so the 0.9.4 Waveshare profile intentionally does **not** inherit the upstream `custom_usermods` string. It reproduces the same `Internal_Temperature` and pinned AudioReactive entries, pins SHTC3_v2 with the cloneable form `git+https://github.com/lost-hope/SHTC3_v2.git#1f6e3fc...`, then adds iDotMatrix.
 
-## Primary MatrixPortal profile
+The iDotMatrix profile adds the 64x64/LZW12 media capacity, default 64x64 logical screen type, NimBLE-Arduino 2.5.1, AnimatedGIF 1.4.7 and Waveshare-specific compile-time/diagnostic guards. It does **not** replace the WLED partition table or disable OTA.
+
+The physical board/panel baseline has already passed with the official WLED 16.0.1 Waveshare firmware and one 64x64 HUB75 Half-Scan panel. The iDotMatrix 0.9.4 runtime targets WLED 17.0.0-devV5. Dev.8 completed the PSRAM staging/telemetry soak, dev.9 passed the source-stage refactor smoke, and dev.10 qualified bounded persistent Carousel-source reuse (1 MiB total, 512 KiB per admitted source, 12 metadata entries, LRU) with seven resident GIFs / 249267 bytes, 119 hits, only seven playback stages, zero fallback/eviction and no final-window PSRAM drift. Dev.11 retained the same 2 MiB stage maximum, 4 MiB reserve and cache limits while adding one-item look-ahead, and its cold-cache/lifecycle hardware gate passed without visible delay. Dev.12 kept that policy unchanged, corrected `gifStage peak` accounting and passed its hardware smoke. Waveshare 16x16 -> 64x64 and 32x32 -> 64x64 automatic scaling also passed with Rescale disabled. Dev.13 is a UI/capability cleanup only.
+
+The old Waveshare entry has been removed from `overrides/hub75-legacy.ini`; `waveshare-s3-hub75.ini` is now the single authoritative project recipe for this board.
+
+## Qualified MatrixPortal profile
 
 ```text
 Override: overrides/matrixportal-s3-hub75.ini
 Environment: adafruit_matrixportal_esp32s3_idotmatrix_64x64
 Logical profiles: 16x16, 32x32, 64x64
+Legacy low-memory Rescale: hidden/forced off; physical output scaling is automatic.
 Physical output: WLED native HUB75
+WLED: 17.0.0-devV5 / 06ae26db67107cb3f6a3d107a92340035991a063
 ```
 
-Qualified WLED baseline:
+The MatrixPortal profile remains the qualified 0.9.x S3/HUB75 reference. It has 8 MB flash / 2 MiB PSRAM and uses direct AnimatedGIF/PSRAM playback. A dev.13 physical baseline after one 64x64 Carousel pass measured `total=2097152`, `free=1940364`, `largest=1933312`, `minLargest=1900544`. Dev.14 set `IDOT_GIF_PSRAM_STAGE_MAX=262144` and `IDOT_GIF_PSRAM_STAGE_RESERVE=1048576` and passed its physical staging gate with 19/19 successes and zero fallback. Dev.15 kept those limits, added `IDOT_GIF_PSRAM_SOURCE_CACHE_MAX_BYTES=393216`, `IDOT_GIF_PSRAM_SOURCE_CACHE_ENTRY_MAX=262144` and `IDOT_GIF_PSRAM_SOURCE_CACHE_MAX_ENTRIES=8`, and passed the cache-only hardware gate with all seven GIFs resident at 249,267 bytes. Dev.16 changes only `IDOT_GIF_CAROUSEL_PREFETCH_ENABLED=1`, enabling the existing one-item / 250 ms look-ahead. The larger Waveshare 4 MiB reserve / 1 MiB cache policy remains separate and unchanged.
 
-```text
-WLED 17.0.0-devV5
-06ae26db67107cb3f6a3d107a92340035991a063
-```
+## Optional WLED Buzzer Usermod 0.1.0 / final
 
-The MatrixPortal profile inherits the official upstream MatrixPortal environment, pinout, native HUB75 backend, ESP-IDF 5.x stack, PSRAM setup, partition table and OTA policy. It preserves `${common.default_usermods}` from the pinned WLED revision and adds iDotMatrix.
-
-`17.0.0-devV5` is the qualified upstream **WLED** version name; it is not an iDotMatrix development build identifier.
+Sound support remains an optional second out-of-tree Usermod. Add both repositories to `custom_usermods` when sound is required. The iDotMatrix profiles do not force this dependency; without it the Buzzer Enable control is disabled and the rest of iDotMatrix continues normally.
 
 ## ESP32-C3 profiles
 

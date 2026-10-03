@@ -15,7 +15,7 @@ The external Usermod is responsible for:
 - volume;
 - playback timing and built-in sound definitions.
 
-iDotMatrix only requests logical sounds through the optional weak-link bridge exported by WLED Buzzer Usermod 0.1.0 / rc.7.
+iDotMatrix only requests logical sounds through the optional weak-link bridge exported by WLED Buzzer Usermod 0.1.0 / final.
 
 The iDotMatrix settings page contains one **Buzzer → Enable** checkbox and the orange note **Requires the WLED Buzzer Usermod.** If the external Usermod is not included in the firmware, the checkbox is disabled.
 
