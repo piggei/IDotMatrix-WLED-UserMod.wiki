@@ -1,8 +1,12 @@
-# Release-candidate qualification
+# Stable release qualification
 
-## 0.9.4-rc.1 final regression gate
+## 0.9.4 final gate — PASS
 
-0.9.4-rc.1 promotes the hardware-qualified dev.16 runtime without a new functional feature. The release-candidate gate is documentation/package/build-profile consistency plus regression testing; the Waveshare and MatrixPortal hardware gates are already closed.
+Release `0.9.4`, build `0.9.4`, is promoted from rc.2 with no functional runtime changes. The rc.2 regression gate closed the Schedule multipart/quiet-commit race and Alarm LittleFS/NVS atomicity defect with host regression and failure-injection coverage.
+
+Final Waveshare hardware smoke: cold boot and persistence reload PASS; one Alarm and a two-activity Schedule survived reboot; the persisted Alarm fired successfully; Carousel/GIF staging/cache/prefetch and cache invalidation remained healthy; Matrix Auto Rotation, AudioReactive and the external Buzzer service remained operational under combined load.
+
+MatrixPortal retains the previously qualified dev.14-dev.16/rc.1 media behavior because rc.2 did not modify its PSRAM/media path.
 
 ## 0.9.4-dev.16 MatrixPortal one-item look-ahead gate — PASS
 
@@ -10,7 +14,7 @@ Dev.15 passed the persistent-source-cache hardware gate: seven GIFs / 249,267 by
 
 Hardware gate:
 
-1. `build=0.9.4-rc.1`;
+1. `build=0.9.4`;
 2. `gifStage max:262144 reserve:1048576`;
 3. `gifSourceCache maxBytes:393216 entryMax:262144 maxEntries:8`;
 4. `gifPrefetch attempts` becomes non-zero on a cold Carousel;

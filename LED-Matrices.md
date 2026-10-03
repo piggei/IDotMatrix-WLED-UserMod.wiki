@@ -6,7 +6,8 @@ For complete hardware combinations actually exercised, see [[Tested Combinations
 
 ## 64x64 RGB HUB75 panel - SMD2121 black lamps
 
-![64x64 HUB75 SMD2121 panel, front and rear](images/hub75-64x64-smd2121.jpg)
+![64x64 HUB75 SMD2121 panel](images/hub75-64x64-smd2121.jpg)
+
 
 > **Project status:** Qualified display / primary 0.9.x matrix
 
@@ -71,7 +72,8 @@ Record at least:
 
 ## 16x16 WS2812B ECO flexible RGB matrix
 
-![WS2812B ECO 16x16 flexible RGB matrix](images/ws2812b-16x16-eco.png)
+![16x16 WS2812B ECO flexible matrix](images/ws2812b-16x16-eco.png)
+
 
 > **Project role:** Legacy 16x16 physical matrix used with the classic ESP32 and ESP32-C3 iDotMatrix profiles.
 

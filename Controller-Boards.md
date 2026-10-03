@@ -8,7 +8,8 @@ A board appearing here means that its hardware characteristics are documented. C
 
 ![Waveshare ESP32-S3-RGB-Matrix](images/waveshare-esp32-s3-rgb-matrix.webp)
 
-> **Project status:** WLED hardware baseline validated / iDotMatrix 0.9.4 functional + dev.8 staging/telemetry + dev.9 refactor + dev.10 persistent source reuse + dev.11 one-item look-ahead qualified / dev.12 telemetry smoke PASS / 16x16 and 32x32 automatic scaling PASS
+
+> **Project status:** 0.9.4 optimization/qualification target; native 64x64, 16x16/32x32 automatic scaling, PSRAM staging/cache/prefetch and combined-load paths qualified
 
 The **Waveshare ESP32-S3-RGB-Matrix** is a dedicated HUB75 controller built around the ESP32-S3-N32R16. It combines a large-memory S3 module with direct HUB75 output and additional onboard peripherals.
 
@@ -44,15 +45,15 @@ The full panel renders correctly. The initial four-row symptom was caused by an 
 
 ### Why it is important for iDotMatrix
 
-- 16 MB of PSRAM gives substantially more headroom than the existing MatrixPortal qualification target.
+- 16 MB of PSRAM gives substantially more headroom than the MatrixPortal 0.9.x reference platform.
 - 32 MB flash leaves room for large firmware/filesystem configurations.
 - WLED includes a dedicated Waveshare HUB75 environment; the current iDotMatrix development target is WLED 17.0.0-devV5.
 - AudioReactive is present in the upstream Waveshare build and can be tested without creating a separate board profile.
-- The board is the planned platform for later 128x64 and 128x128/multi-panel experiments, after the first 64x64 iDotMatrix gate passes.
+- The board is the planned platform for later 128x64 and 128x128/multi-panel experiments when matching hardware is available; the 64x64 iDotMatrix gate is already qualified.
 
 ### Qualification state
 
-The **board + WLED + 64x64 panel** baseline is validated. The iDotMatrix 0.9.4 line has passed BLE, native media, persistence, Matrix Auto Rotation and AudioReactive coexistence. Dev.8 completed the PSRAM staging/telemetry soak (266/266, zero fallback) and dev.9 passed the source-stage refactor smoke (22/22, zero fallback). Dev.10 adds the bounded persistent Carousel-source cache and still requires its reuse/invalidation smoke; 16x16/32x32 scaling also remains pending.
+The **board + WLED + 64x64 panel** baseline is validated. The iDotMatrix 0.9.4 line has passed BLE, native media, persistence, Matrix Auto Rotation and AudioReactive coexistence. Dev.8 completed the PSRAM staging/telemetry soak (266/266, zero fallback), dev.9 passed the source-stage refactor smoke (22/22, zero fallback), dev.10/dev.11 qualified persistent Carousel-source reuse and one-item look-ahead, dev.12 closed the peak-telemetry semantic, and logical 16x16/32x32 -> physical 64x64 scaling is hardware-qualified with the obsolete Rescale control disabled.
 
 ---
 
@@ -60,7 +61,8 @@ The **board + WLED + 64x64 panel** baseline is validated. The iDotMatrix 0.9.4 l
 
 ![Adafruit MatrixPortal S3](images/adafruit-matrixportal-s3.jpg)
 
-> **Project status:** Qualified controller / primary 0.9.x platform
+
+> **Project status:** Qualified controller / 0.9.x reference platform
 
 The **Adafruit MatrixPortal S3** is a plug-and-play ESP32-S3 controller designed specifically for HUB75 RGB LED matrices. It connects directly to compatible HUB75 panels and includes the matrix interface and level-shifting hardware on the board. The board provides 8 MB flash and 2 MiB PSRAM. Dev.14 qualified conservative transient GIF source staging on this target (256 KiB maximum, 1 MiB reserve). Dev.15 qualified a 384 KiB persistent durable-Carousel source cache with 256 KiB per-entry / 8-entry limits; dev.16 qualified the existing one-item / 250 ms look-ahead with those limits unchanged.
 
@@ -100,7 +102,7 @@ The **Adafruit MatrixPortal S3** is a plug-and-play ESP32-S3 controller designed
 | Qualified WLED baseline | WLED 17.0.0-devV5 |
 | Qualified WLED commit | `06ae26db67107cb3f6a3d107a92340035991a063` |
 | Primary qualified display | 64x64 HUB75 RGB panel |
-| Project role | Primary controller for iDotMatrix WLED Usermod 0.9 |
+| Project role | 0.9.x S3/HUB75 reference platform |
 
 See [[Build Profiles]] and [[Tested Combinations]] for the firmware and display combinations actually tested.
 
@@ -109,6 +111,7 @@ See [[Build Profiles]] and [[Tested Combinations]] for the firmware and display 
 ## ESP32-C3 SuperMini
 
 ![ESP32-C3 SuperMini](images/esp32-c3-supermini.jpg)
+
 
 > **Project status:** Qualified legacy controller
 
@@ -178,6 +181,7 @@ The classic ESP32 4 MB target represents the original WLED/iDotMatrix developmen
 ## Heltec WiFi Kit 32 V2.1
 
 ![Heltec WiFi Kit 32 V2.1](images/heltec-wifi-kit-32-v2.1.png)
+
 
 > **Project status:** Documented hardware; combination qualification is tracked separately
 

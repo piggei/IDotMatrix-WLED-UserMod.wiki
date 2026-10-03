@@ -236,4 +236,4 @@ LEVEL and FFT packet formats are unchanged whether renderer values come from pho
 
 ## External buzzer service mapping
 
-The BLE wire protocol did not change when the external buzzer service was introduced in 0.9.3 and remains unchanged in 0.9.4-rc.1. Alarm buzzer fields and Program/Schedule sound flags retain their existing meanings. The implementation change is local: iDotMatrix translates those events to weak-link Buzzer service calls when the standalone WLED Buzzer Usermod is compiled and enabled. No GPIO, polarity or tone-generation fields are added to the BLE protocol.
+The BLE wire protocol did not change when the external buzzer service was introduced in 0.9.3 and remains unchanged in 0.9.4. Alarm buzzer fields and Program/Schedule sound flags retain their existing meanings. The implementation change is local: iDotMatrix translates those events to weak-link Buzzer service calls when the standalone WLED Buzzer Usermod is compiled and enabled. No GPIO, polarity or tone-generation fields are added to the BLE protocol.

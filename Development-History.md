@@ -1,9 +1,16 @@
-## 0.9.4-rc.1
+## 0.9.4
 
-- Promotes the hardware-qualified dev.16 runtime to the first 0.9.4 release candidate without a new functional feature.
-- Consolidates Waveshare and MatrixPortal qualification evidence.
-- Cleans stale current-version and pending-gate documentation.
-- Freezes features; progressive Carousel/Preset item pipelining is deferred.
+- Stable release promoted from hardware-qualified rc.2 with no functional runtime changes.
+- Final Waveshare reboot/persistence smoke retained one Alarm and a two-activity Schedule; the persisted Alarm fired successfully.
+- Preserves the qualified Waveshare and MatrixPortal PSRAM/media policies.
+- Documentation and Wiki packaging are aligned with the stable release.
+
+## 0.9.4-rc.2
+
+- Regression-fix-only candidate after the rc.1 audit reproduced Schedule multipart/quiet-commit and Alarm file/NVS atomicity defects.
+- Adds targeted regression/failure-injection coverage and documentation/package corrections without changing PSRAM/media budgets.
+- Consolidates Waveshare and MatrixPortal qualification evidence and freezes new features.
+- Progressive Carousel/Preset item pipelining is deferred.
 
 ## 0.9.4-dev.16
 

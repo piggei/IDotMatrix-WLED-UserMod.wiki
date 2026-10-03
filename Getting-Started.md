@@ -1,4 +1,4 @@
-This page describes the **0.9.4-rc.1 native-S3 qualification path**: the already-qualified Waveshare ESP32-S3-RGB-Matrix media policy plus the MatrixPortal one-item look-ahead gate after dev.15 persistent source caching passed on hardware. Stable 0.9.3 remains the production baseline; dev.8 is the qualified PSRAM staging/telemetry baseline, dev.9 is the qualified source-stage refactor baseline, and dev.10 is the qualified persistent source-reuse baseline, dev.11 is the qualified one-item look-ahead baseline, and dev.12 is the qualified peak-telemetry consolidation baseline.
+This page describes the **0.9.4 stable native-S3 qualification path**: the already-qualified Waveshare ESP32-S3-RGB-Matrix media policy plus the MatrixPortal one-item look-ahead gate after dev.15 persistent source caching passed on hardware. 0.9.4 is the current production release; dev.8 is the qualified PSRAM staging/telemetry baseline, dev.9 is the qualified source-stage refactor baseline, and dev.10 is the qualified persistent source-reuse baseline, dev.11 is the qualified one-item look-ahead baseline, and dev.12 is the qualified peak-telemetry consolidation baseline.
 
 ## Reference hardware
 
@@ -57,7 +57,7 @@ After boot, `/json/info` should include iDotMatrix lines equivalent to:
 
 ```text
 release=0.9.4
-build=0.9.4-rc.1
+build=0.9.4
 framework=WLED IDF5/HUB75
 target=Waveshare-ESP32-S3-RGB-Matrix
 wledRelease=17.0.0-devV5

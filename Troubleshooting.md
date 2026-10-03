@@ -1,7 +1,7 @@
 
 ## `gifStage` remains `state:fs` on a PSRAM-staging target
 
-Build 0.9.4-rc.1 has target-specific PSRAM policies. Waveshare keeps the qualified 2 MiB stage maximum, 4 MiB reserve, 1 MiB persistent source cache and one-item look-ahead. MatrixPortal keeps its qualified 256 KiB stage maximum / 1 MiB reserve and 384 KiB persistent source cache with 256 KiB per-entry / 8-entry limits; dev.16 also qualified the existing one-item / 250 ms Carousel look-ahead. `gifPrefetch fail` should remain zero under the qualified workload. If a source is too large, the reserve/largest-block guard fails, allocation fails or the source copy fails, iDotMatrix intentionally falls back to the original LittleFS decoder path.
+Build 0.9.4 has target-specific PSRAM policies. Waveshare keeps the qualified 2 MiB stage maximum, 4 MiB reserve, 1 MiB persistent source cache and one-item look-ahead. MatrixPortal keeps its qualified 256 KiB stage maximum / 1 MiB reserve and 384 KiB persistent source cache with 256 KiB per-entry / 8-entry limits; dev.16 also qualified the existing one-item / 250 ms Carousel look-ahead. `gifPrefetch fail` should remain zero under the qualified workload. If a source is too large, the reserve/largest-block guard fails, allocation fails or the source copy fails, iDotMatrix intentionally falls back to the original LittleFS decoder path.
 
 Check `/json/info` for `gifStage=...`: `attempts` shows staging decisions, `ok` successful PSRAM stages and `fallback` guarded fallbacks. A fallback is not itself a GIF playback failure.
 
@@ -29,7 +29,7 @@ remote: Not Found
 fatal: repository 'https://github.com/lost-hope/SHTC3_v2/commit/1f6e3fc7d6135b704aa41fadf09a36cbf6712834/' not found
 ```
 
-This occurs before C++ compilation. The WLED 17.0.0-devV5 Waveshare environment points PlatformIO at a GitHub commit **web page** instead of a cloneable Git repository URL. iDotMatrix 0.9.4-rc.1 retains the local `waveshare` profile fix without modifying WLED by using:
+This occurs before C++ compilation. The WLED 17.0.0-devV5 Waveshare environment points PlatformIO at a GitHub commit **web page** instead of a cloneable Git repository URL. iDotMatrix 0.9.4 retains the local `waveshare` profile fix without modifying WLED by using:
 
 ```ini
 SHTC3_v2 = git+https://github.com/lost-hope/SHTC3_v2.git#1f6e3fc7d6135b704aa41fadf09a36cbf6712834

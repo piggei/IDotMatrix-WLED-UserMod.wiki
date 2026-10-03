@@ -7,10 +7,10 @@ Current development identification:
 
 ```text
 release=0.9.4
-build=0.9.4-rc.1
+build=0.9.4
 ```
 
-Stable 0.9.3 remains the current qualified production baseline.
+0.9.4 is the current qualified production release; 0.9.3 is the previous stable baseline.
 
 PlatformIO templates live under `overrides/`; custom partition tables live under `partitions/`.
 

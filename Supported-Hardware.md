@@ -1,4 +1,4 @@
-Current stable release: **0.9.3**. Current release candidate: **release 0.9.4 / build 0.9.4-rc.1**. Waveshare and MatrixPortal native-S3 media policies are hardware-qualified through dev.16; rc.1 promotes that runtime without a new functional change.
+Current stable release: **release 0.9.4 / build 0.9.4**. MatrixPortal remains the 0.9.x reference platform; Waveshare is the 0.9.4 optimization/qualification target. Both native-S3 media policies are hardware-qualified through dev.16, while the rc.2-to-final promotion changes only release/build identity and documentation.
 
 The hardware section is organized by **component**, not by pre-defined board/display bundles. Each catalog entry can include the actual product photograph, technical characteristics, project-specific notes and an independent support status.
 
