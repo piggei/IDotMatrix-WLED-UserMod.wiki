@@ -8,7 +8,6 @@
 
 RC3 corrects the DeviceName settings row to `Device Name: IDM-`, with `IDM-` as the fixed visible prefix and only the suffix editable by the user. No protocol, BLE, media, rendering, automation or external-buzzer behavior changes.
 
-The integration was first tested under temporary `0.10.0-dev.1` / `0.10.0-dev.2` identifiers and was renumbered to 0.9.3 before RC packaging. RC1 is a version/documentation promotion of the hardware-tested runtime; no functional iDotMatrix runtime change was introduced during renumbering.
 
 The iDotMatrix settings page exposes only **Buzzer → Enable** plus the orange **Requires the WLED Buzzer Usermod.** note. Without the external Usermod, the control remains disabled and the rest of iDotMatrix continues to operate normally.
 

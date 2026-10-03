@@ -1,4 +1,4 @@
-This page describes the **0.9.4 stable native-S3 qualification path**: the already-qualified Waveshare ESP32-S3-RGB-Matrix media policy plus the MatrixPortal one-item look-ahead gate after dev.15 persistent source caching passed on hardware. 0.9.4 is the current production release; dev.8 is the qualified PSRAM staging/telemetry baseline, dev.9 is the qualified source-stage refactor baseline, and dev.10 is the qualified persistent source-reuse baseline, dev.11 is the qualified one-item look-ahead baseline, and dev.12 is the qualified peak-telemetry consolidation baseline.
+This page describes the **0.9.4 stable native-S3 qualification path** for the Waveshare ESP32-S3-RGB-Matrix and Adafruit MatrixPortal S3. The release includes the hardware-qualified PSRAM staging, persistent source-cache and one-item look-ahead policies documented in [[Build Profiles]] and [[Testing and Qualification]].
 
 ## Reference hardware
 
@@ -64,7 +64,7 @@ wledRelease=17.0.0-devV5
 wledBase=devV5
 ```
 
-Then verify BLE advertising and original-app connection, Clock, TEXT, static image, GIF, Carousel, native 64x64, reboot/persistence and AudioReactive coexistence. Dev.12 telemetry and the 16x16/32x32 -> 64x64 scaling gates are already hardware-qualified. For dev.13, verify only that the Waveshare settings page no longer exposes Rescale and that 16x16, 32x32 and 64x64 still fill the physical 64x64 matrix automatically.
+Then verify BLE advertising and original-app connection, Clock, TEXT, static image, GIF, Carousel, native 64x64, reboot/persistence and AudioReactive coexistence. The 16x16/32x32 -> 64x64 scaling gates are hardware-qualified. On native S3 profiles the obsolete low-memory Rescale control is intentionally hidden; 16x16, 32x32 and 64x64 logical profiles fill the physical 64x64 matrix automatically.
 
 ## Stable MatrixPortal reference
 

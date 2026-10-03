@@ -2,44 +2,54 @@
 
 ## 0.9.4 final gate — PASS
 
-Release `0.9.4`, build `0.9.4`, is promoted from rc.2 with no functional runtime changes. The rc.2 regression gate closed the Schedule multipart/quiet-commit race and Alarm LittleFS/NVS atomicity defect with host regression and failure-injection coverage.
+Release `0.9.4`, build `0.9.4`, passed the final regression and hardware qualification gates.
 
-Final Waveshare hardware smoke: cold boot and persistence reload PASS; one Alarm and a two-activity Schedule survived reboot; the persisted Alarm fired successfully; Carousel/GIF staging/cache/prefetch and cache invalidation remained healthy; Matrix Auto Rotation, AudioReactive and the external Buzzer service remained operational under combined load.
+### Waveshare ESP32-S3-RGB-Matrix
 
-MatrixPortal retains the previously qualified dev.14-dev.16/rc.1 media behavior because rc.2 did not modify its PSRAM/media path.
+- cold boot and persistence reload: PASS;
+- one Alarm and a two-activity Schedule survived reboot: PASS;
+- persisted Alarm execution after reboot: PASS;
+- native 64x64, logical 16x16 -> 64x64 and 32x32 -> 64x64 scaling: PASS;
+- GIF PSRAM staging, persistent source cache and one-item prefetch: PASS;
+- cache invalidation/recovery under content changes: PASS;
+- Matrix Auto Rotation: PASS;
+- AudioReactive + standalone WLED Buzzer coexistence under combined load: PASS.
 
-## 0.9.4-dev.16 MatrixPortal one-item look-ahead gate — PASS
+Qualified Waveshare media policy:
 
-Dev.15 passed the persistent-source-cache hardware gate: seven GIFs / 249,267 bytes resident, 25 cache hits, seven normal stage attempts, zero fallback and zero eviction. Dev.16 keeps all memory budgets unchanged and enables only the existing one-item / 250 ms Carousel look-ahead.
+```text
+stage max      2 MiB
+PSRAM reserve  4 MiB
+source cache   1 MiB
+entry max      512 KiB
+metadata       12 entries
+prefetch       one item, approximately 250 ms look-ahead
+```
 
-Hardware gate:
+### Adafruit MatrixPortal S3
 
-1. `build=0.9.4`;
-2. `gifStage max:262144 reserve:1048576`;
-3. `gifSourceCache maxBytes:393216 entryMax:262144 maxEntries:8`;
-4. `gifPrefetch attempts` becomes non-zero on a cold Carousel;
-5. `gifPrefetch fail:0`;
-6. `ok` and/or `cached` increase as look-ahead warms the next GIF;
-7. normal staging is avoided for prefetched/resident sources;
-8. PSRAM invariants remain valid;
-9. Carousel timing and visible playback remain smooth.
+The seven-GIF qualification corpus fits entirely inside the target-specific persistent cache. Staging, persistent reuse, one-item prefetch, mixed invalidation/eviction and PSRAM telemetry invariants all passed with zero playback fallback and zero prefetch failure in the qualification runs.
 
-For the current seven-GIF corpus, `evict:0` is expected because the complete set occupies only 249,267 bytes.
+Qualified MatrixPortal media policy:
 
-## Carried hardware evidence
+```text
+stage max      256 KiB
+PSRAM reserve  1 MiB
+source cache   384 KiB
+entry max      256 KiB
+metadata       8 entries
+prefetch       one item, approximately 250 ms look-ahead
+```
 
-- dev.8: 266/266 PSRAM stages, zero fallback, telemetry invariants PASS;
-- dev.9: source-stage refactor PASS;
-- dev.10: persistent source reuse PASS;
-- dev.11: one-item look-ahead PASS with no visible delay and full cache-memory recovery;
-- dev.12: `gifStage=state:psram bytes:49799 peak:49799 attempts:1 ok:1 fallback:0`, cache/prefetch unchanged and healthy;
-- Waveshare 16x16 logical -> 64x64 physical: PASS with Rescale disabled;
-- Waveshare 32x32 logical -> 64x64 physical: PASS with Rescale disabled;
-- Waveshare 64x64 native: PASS.
+### Automation regression coverage
 
-### Dev.13 cleanup evidence carried forward
+The final release includes host regression/failure-injection coverage for:
 
-Native Waveshare and MatrixPortal S3 profiles hide/force off the obsolete low-memory Rescale control; Waveshare 16x16, 32x32 and 64x64 logical output scaling remains qualified on the physical 64x64 panel.
+- Schedule quiet-period publication while a following Program multipart is active;
+- Alarm media + NVS transactional replacement;
+- Alarm rollback and safe empty-state convergence;
+- Alarm/Schedule clock-field validation;
+- Schedule staging before replacement flags are published.
 
 ## 0.9.3 optional Buzzer bridge gate
 

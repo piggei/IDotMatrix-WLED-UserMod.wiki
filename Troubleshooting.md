@@ -1,7 +1,7 @@
 
 ## `gifStage` remains `state:fs` on a PSRAM-staging target
 
-Build 0.9.4 has target-specific PSRAM policies. Waveshare keeps the qualified 2 MiB stage maximum, 4 MiB reserve, 1 MiB persistent source cache and one-item look-ahead. MatrixPortal keeps its qualified 256 KiB stage maximum / 1 MiB reserve and 384 KiB persistent source cache with 256 KiB per-entry / 8-entry limits; dev.16 also qualified the existing one-item / 250 ms Carousel look-ahead. `gifPrefetch fail` should remain zero under the qualified workload. If a source is too large, the reserve/largest-block guard fails, allocation fails or the source copy fails, iDotMatrix intentionally falls back to the original LittleFS decoder path.
+Build 0.9.4 has target-specific PSRAM policies. Waveshare keeps the qualified 2 MiB stage maximum, 4 MiB reserve, 1 MiB persistent source cache and one-item look-ahead. MatrixPortal keeps its qualified 256 KiB stage maximum / 1 MiB reserve and 384 KiB persistent source cache with 256 KiB per-entry / 8-entry limits, together with the qualified one-item / approximately 250 ms Carousel look-ahead. `gifPrefetch fail` should remain zero under the qualified workload. If a source is too large, the reserve/largest-block guard fails, allocation fails or the source copy fails, iDotMatrix intentionally falls back to the original LittleFS decoder path.
 
 Check `/json/info` for `gifStage=...`: `attempts` shows staging decisions, `ok` successful PSRAM stages and `fallback` guarded fallbacks. A fallback is not itself a GIF playback failure.
 
@@ -18,7 +18,7 @@ If Carousel content is replaced or reconfigured, `invalid` can increase and resi
 
 `gifPrefetch` is an optimization diagnostic, not a playback-failure counter. Dev.11 issues at most one look-ahead after the current Carousel item becomes visible, waits 250 ms, and considers only the immediately following playable GIF.
 
-`attempts` counts look-ahead copies that actually needed filesystem I/O, `ok` counts successful admissions, `cached` counts next sources already resident, and `fail` counts background copies that could not be completed. A prefetch failure is allowed: when the next GIF is actually played, the normal dev.10 source-cache/stage/filesystem fallback path remains authoritative. Investigate only if `fail` grows together with visible transition regressions or playback `gifStage fallback`.
+`attempts` counts look-ahead copies that actually needed filesystem I/O, `ok` counts successful admissions, `cached` counts next sources already resident, and `fail` counts background copies that could not be completed. A prefetch failure is allowed: when the next GIF is actually played, the normal source-cache/stage/filesystem fallback path remains authoritative. Investigate only if `fail` grows together with visible transition regressions or playback `gifStage fallback`.
 
 ## Waveshare build stops while cloning SHTC3_v2
 
@@ -51,7 +51,7 @@ UDP Sound Sync: receive mode
 
 disable **UDP Sound Sync receive mode** in the AudioReactive settings and reboot. This restores local microphone processing. The state above is a source-selection condition, not evidence that the codec or I2S pins are absent.
 
-The temporary `IDOT_WAVESHARE_AUDIO_DIAG` probe used in build 0.9.4-dev.4 was removed in dev.5 after hardware confirmation.
+The temporary `IDOT_WAVESHARE_AUDIO_DIAG` probe used during hardware bring-up is not part of the stable release.
 
 ## The official app connects but content does not appear
 
@@ -102,7 +102,7 @@ The first installation of the new dual-slot partition table must be done over US
 
 ## OTA source/firmware version check unexpectedly fails
 
-The update helper should extract the exact `IDOTMATRIX_BUILD` string from source and search for that exact substring in `firmware.bin`. Do not hard-code a regex such as `0.9.0-dev.*`.
+The update helper should extract the exact `IDOTMATRIX_BUILD` string from source and search for that exact substring in `firmware.bin`. Do not hard-code a regex tied to a development-version naming pattern.
 
 With Bash `set -o pipefail`, avoid `strings ... | grep -q ...` because `grep -q` can exit early and cause `strings` to receive SIGPIPE. A safe check is:
 
@@ -133,4 +133,4 @@ If the checkbox is available but no sound is produced, check the Buzzer Usermod 
 
 ## PlatformIO still compiles the Buzzer repository when it is not selected
 
-0.9.3 removes the direct external-header include that could trigger PlatformIO LDF auto-discovery. After switching from dev.1 or after removing the Buzzer Usermod from `custom_usermods`, clean the selected PlatformIO environment once so stale library objects/dependency metadata are discarded. The clean iDotMatrix-only build must not compile `wled-usermod-buzzer`.
+0.9.3 removes the direct external-header include that could trigger PlatformIO LDF auto-discovery. After changing the Buzzer Usermod integration or removing it from `custom_usermods`, clean the selected PlatformIO environment once so stale library objects/dependency metadata are discarded. The clean iDotMatrix-only build must not compile `wled-usermod-buzzer`.

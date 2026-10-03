@@ -53,7 +53,7 @@ The full panel renders correctly. The initial four-row symptom was caused by an 
 
 ### Qualification state
 
-The **board + WLED + 64x64 panel** baseline is validated. The iDotMatrix 0.9.4 line has passed BLE, native media, persistence, Matrix Auto Rotation and AudioReactive coexistence. Dev.8 completed the PSRAM staging/telemetry soak (266/266, zero fallback), dev.9 passed the source-stage refactor smoke (22/22, zero fallback), dev.10/dev.11 qualified persistent Carousel-source reuse and one-item look-ahead, dev.12 closed the peak-telemetry semantic, and logical 16x16/32x32 -> physical 64x64 scaling is hardware-qualified with the obsolete Rescale control disabled.
+The **board + WLED + 64x64 panel** baseline is validated. iDotMatrix 0.9.4 has passed BLE, native media, persistence, Matrix Auto Rotation and AudioReactive coexistence. The final PSRAM media policy includes guarded staging, persistent Carousel-source reuse and one-item look-ahead, and logical 16x16/32x32 -> physical 64x64 scaling is hardware-qualified with the obsolete Rescale control disabled.
 
 ---
 
@@ -64,7 +64,7 @@ The **board + WLED + 64x64 panel** baseline is validated. The iDotMatrix 0.9.4 l
 
 > **Project status:** Qualified controller / 0.9.x reference platform
 
-The **Adafruit MatrixPortal S3** is a plug-and-play ESP32-S3 controller designed specifically for HUB75 RGB LED matrices. It connects directly to compatible HUB75 panels and includes the matrix interface and level-shifting hardware on the board. The board provides 8 MB flash and 2 MiB PSRAM. Dev.14 qualified conservative transient GIF source staging on this target (256 KiB maximum, 1 MiB reserve). Dev.15 qualified a 384 KiB persistent durable-Carousel source cache with 256 KiB per-entry / 8-entry limits; dev.16 qualified the existing one-item / 250 ms look-ahead with those limits unchanged.
+The **Adafruit MatrixPortal S3** is a plug-and-play ESP32-S3 controller designed specifically for HUB75 RGB LED matrices. It connects directly to compatible HUB75 panels and includes the matrix interface and level-shifting hardware on the board. The board provides 8 MB flash and 2 MiB PSRAM. The qualified 0.9.4 media policy uses conservative 256 KiB transient GIF staging with a 1 MiB reserve, a 384 KiB persistent durable-Carousel source cache with 256 KiB per-entry / 8-entry limits, and one-item / approximately 250 ms look-ahead.
 
 ### Main characteristics
 

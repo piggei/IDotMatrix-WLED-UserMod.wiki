@@ -4,7 +4,7 @@
 **Build:** `0.9.4`  
 **Status:** stable release
 
-0.9.4 is promoted from hardware-qualified `0.9.4-rc.2` with no functional runtime changes. The rc.2 cycle closed the two Automation/persistence blockers reproduced by the independent rc.1 audit and retained all qualified native-S3 media policies.
+0.9.4 is the hardware-qualified stable release for the current native-S3 media and Automation/persistence line. An independent pre-release audit identified two Automation/persistence defects; both are corrected in the final release while the qualified native-S3 media policies remain unchanged.
 
 ## Automation closure
 
@@ -18,7 +18,7 @@
 
 The Waveshare ESP32-S3-RGB-Matrix policy remains: 2 MiB transient GIF stage maximum, 4 MiB reserve, 1 MiB persistent source cache, 512 KiB per entry, 12 metadata entries and one-item / approximately 250 ms look-ahead. Native 64x64 plus logical 16x16 and 32x32 automatic scaling are hardware-qualified.
 
-Final rc.2 hardware smoke passed after reboot: one Alarm and a two-activity Schedule reloaded from persistence, and the persisted Alarm subsequently fired successfully. Carousel/GIF staging/cache/prefetch, Matrix Auto Rotation, AudioReactive and the external Buzzer service also remained operational.
+Final hardware smoke passed after reboot: one Alarm and a two-activity Schedule reloaded from persistence, and the persisted Alarm subsequently fired successfully. Carousel/GIF staging/cache/prefetch, Matrix Auto Rotation, AudioReactive and the external Buzzer service also remained operational.
 
 ## MatrixPortal qualification
 
